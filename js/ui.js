@@ -51,6 +51,11 @@
     return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
   };
 
+  MH.brandMark = function (size) {
+    const s = size || 38;
+    return '<svg class="brand-logo" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#28594F"/><g transform="translate(32 32) scale(.88) translate(-34.5 -36.5)"><g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V34a5.5 5.5 0 0 1 11 0V46M19 34a5.5 5.5 0 0 1 11 0V46M30 17V46M30 34a5.5 5.5 0 0 1 11 0V46" stroke="#F7F6F1"/><path d="M61 34.5a6 6 0 0 0-12 0V40a6 6 0 0 0 12 0M61 34.5V50a6 6 0 0 1-10.6 3.86" stroke="#F7F6F1"/></g><circle cx="13.5" cy="19.5" r="3.5" fill="#F4E9BD"/></g></svg>';
+  };
+
   MH.hydrateIcons = function (root) {
     (root || document).querySelectorAll('[data-icon]').forEach(function (el) {
       const name = el.getAttribute('data-icon');
@@ -194,5 +199,8 @@
     });
     const quickAddBtn = document.getElementById('top-quick-add');
     if (quickAddBtn) quickAddBtn.innerHTML = MH.icon('plus', 18) + '<span>Tambah</span>';
+    document.querySelectorAll('.brand-mark').forEach(function (el) {
+      el.innerHTML = MH.brandMark(38);
+    });
   });
 })();
