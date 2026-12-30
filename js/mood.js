@@ -194,7 +194,7 @@
       MH.toast('Mood diperbarui jadi ' + meta.emoji + ' ' + meta.label + '.', 'success');
     } else {
       MH.state.moodEntries.push(Object.assign({ id: MH.uid('mood'), date: date, createdAt: new Date().toISOString() }, data));
-      MH.toast('Sip, mood ' + meta.emoji + ' ' + meta.label + ' langsung kesimpen.', 'success');
+      MH.toast('Mood ' + meta.emoji + ' ' + meta.label + ' telah disimpan.', 'success');
     }
     ui.month = MH.monthKey(date);
     MH.save();

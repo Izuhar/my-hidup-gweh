@@ -183,7 +183,7 @@
     const profileName = (MH.state.profile && MH.state.profile.name) ? MH.state.profile.name : '';
     ctx.fillStyle = muted;
     ctx.font = '500 30px ' + fontFamily;
-    ctx.fillText(profileName ? 'Catatan gweh bareng ' + profileName : 'Ringkasan santai bulan ini', 118, 336);
+    ctx.fillText(profileName ? 'Catatan bareng ' + profileName : 'Ringkasan bulan ini', 118, 336);
 
     function drawCard(y, height, eyebrow, bigText, subText, emoji) {
       ctx.fillStyle = surface;
@@ -259,7 +259,7 @@
       'Tugas selesai',
       stats.tasksDone + ' tugas',
       stats.tasksDone > 0
-        ? 'Mantap, udah banyak hal kecil yang kelar bulan ini'
+        ? 'Bagus, banyak hal kecil yang selesai bulan ini'
         : 'Belum ada tugas yang selesai tercatat bulan ini',
       null
     );
@@ -289,7 +289,7 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-      MH.toast('Sip, gambar Wrapped berhasil diunduh.', 'success');
+      MH.toast('Gambar Wrapped berhasil diunduh.', 'success');
     }, 'image/png');
   }
 
@@ -313,7 +313,7 @@
       }
       navigator.share({
         title: 'Wrapped ' + stats.monthLabel + ' - my hidup gweh',
-        text: 'Recap bulanan gweh bulan ' + stats.monthLabel + '.',
+        text: 'Review bulanan saya untuk ' + stats.monthLabel + '.',
         files: [file]
       }).catch(function (err) {
         if (err && err.name === 'AbortError') return;

@@ -190,7 +190,7 @@
         const priorities = [0, 1, 2].map(function (i) { return form.querySelector('#rv-p' + i).value.trim(); });
         MH.state.weeklyReviews[ui.weekStart] = { weekStart: ui.weekStart, reflection: reflection, priorities: priorities, updatedAt: new Date().toISOString() };
         MH.save();
-        MH.toast('Sip, review minggu ini udah kesimpen.', 'success');
+        MH.toast('Review minggu ini telah disimpan.', 'success');
       });
     }
   }
