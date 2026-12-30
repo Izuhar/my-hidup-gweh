@@ -361,6 +361,8 @@
       if (moreBtn) MH.openSheet();
       const avatar = e.target.closest('#avatar-btn');
       if (avatar) location.hash = '#settings';
+      if (e.target.closest('#sidebar-bug-btn')) MH.openBugModal();
+      if (e.target.closest('#sidebar-feedback-btn')) MH.openFeedbackModal();
     });
     const sheet = document.getElementById('more-sheet');
     if (sheet) {

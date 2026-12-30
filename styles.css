@@ -171,6 +171,7 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; opacity:
 .nav-link:hover { background: var(--color-surface-soft); }
 .nav-link.is-active { background: var(--color-mint-soft); color: var(--color-brand); font-weight: 700; }
 .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+.side-actions { display: flex; flex-direction: column; gap: 0.15rem; }
 .side-note {
   font-size: 0.78rem; color: var(--color-muted); line-height: 1.45;
   background: var(--color-surface-soft); border-radius: 12px; padding: 0.75rem 0.85rem;
