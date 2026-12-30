@@ -247,27 +247,9 @@
     t.status = checked ? 'done' : 'todo';
     t.completedAt = checked ? new Date().toISOString() : null;
     t.updatedAt = new Date().toISOString();
-    if (checked && !wasDone && t.recurrence && t.recurrence !== 'none') {
-      const exists = MH.state.tasks.some(function (x) { return x.recurrenceParent === t.id && !x.deletedAt; });
-      if (!exists) {
-        let nextDate = t.dueDate || MH.today();
-        if (t.recurrence === 'daily') nextDate = MH.addDays(nextDate, 1);
-        else if (t.recurrence === 'weekly') nextDate = MH.addDays(nextDate, 7);
-        else if (t.recurrence === 'monthly') {
-          const d = MH.parseDate(nextDate);
-          d.setMonth(d.getMonth() + 1);
-          nextDate = MH.dateStr(d);
-        }
-        const now = new Date().toISOString();
-        MH.state.tasks.push(Object.assign({}, t, {
-          id: MH.uid('task'), status: 'todo', dueDate: nextDate, reminderAt: '',
-          subtasks: t.subtasks.map(function (s) { return { id: MH.uid('sub'), title: s.title, done: false }; }),
-          createdAt: now, updatedAt: now, completedAt: null, deletedAt: null, recurrenceParent: t.id
-        }));
-      }
-    }
+    const scheduled = checked && MH.maybeCompleteRecurring(t, wasDone);
     MH.save();
-    MH.toast(checked ? 'Tugas selesai.' : 'Tugas dibuka lagi.', 'success');
+    if (!scheduled) MH.toast(checked ? 'Tugas selesai.' : 'Tugas dibuka lagi.', 'success');
   }
 
   function bind() {
