@@ -200,7 +200,7 @@
     const quickAddBtn = document.getElementById('top-quick-add');
     if (quickAddBtn) quickAddBtn.innerHTML = MH.icon('plus', 18) + '<span>Tambah</span>';
     document.querySelectorAll('.brand-mark').forEach(function (el) {
-      el.innerHTML = MH.brandMark(38);
+      if (!el.querySelector('svg')) el.innerHTML = MH.brandMark(38);
     });
   });
 })();
