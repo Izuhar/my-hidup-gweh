@@ -119,7 +119,7 @@
       e.preventDefault();
       s.profile.name = container.querySelector('#set-name').value.trim();
       MH.save();
-      MH.toast('Sip, nama panggilanmu udah kesimpen.', 'success');
+      MH.toast('Nama panggilan udah kesimpen, bosqu.', 'success');
     });
 
     // Theme radios
