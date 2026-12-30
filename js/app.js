@@ -4,8 +4,8 @@
   const MH = window.MH;
   const VIEWS = ['overview', 'tasks', 'money', 'habits', 'mood', 'goals', 'review', 'settings'];
   const TITLES = {
-    overview: 'Ringkasan', tasks: 'Tugas Saya', money: 'Uang Saya', habits: 'Habit Saya',
-    mood: 'Mood Saya', goals: 'Target Saya', review: 'Review Mingguan', settings: 'Pengaturan'
+    overview: 'Ringkasan', tasks: 'Tugas Gweh', money: 'Uang Gweh', habits: 'Habit Gweh',
+    mood: 'Mood Gweh', goals: 'Target Gweh', review: 'Review Mingguan', settings: 'Pengaturan'
   };
   const SHORT_TITLES = {
     overview: 'Ringkasan', tasks: 'Tugas', money: 'Uang', habits: 'Habit',

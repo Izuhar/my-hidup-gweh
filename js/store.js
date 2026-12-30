@@ -55,11 +55,11 @@
     { value: 'clay', label: 'Terakota' }
   ];
   MH.MODULES = [
-    { id: 'tasks', label: 'Tugas Saya', hash: '#tasks', icon: 'check', desc: 'Daftar tugas, subtugas, dan tenggat.' },
-    { id: 'money', label: 'Uang Saya', hash: '#money', icon: 'wallet', desc: 'Transaksi, anggaran, dan target tabungan.' },
-    { id: 'habits', label: 'Habit Saya', hash: '#habits', icon: 'repeat', desc: 'Kebiasaan mingguan yang fleksibel.' },
-    { id: 'mood', label: 'Mood Saya', hash: '#mood', icon: 'smile', desc: 'Check-in suasana hati dan jurnal singkat.' },
-    { id: 'goals', label: 'Target Saya', hash: '#goals', icon: 'target', desc: 'Target jangka panjang dan milestone.' },
+    { id: 'tasks', label: 'Tugas Gweh', hash: '#tasks', icon: 'check', desc: 'Daftar tugas, subtugas, dan tenggat.' },
+    { id: 'money', label: 'Uang Gweh', hash: '#money', icon: 'wallet', desc: 'Transaksi, anggaran, dan target tabungan.' },
+    { id: 'habits', label: 'Habit Gweh', hash: '#habits', icon: 'repeat', desc: 'Kebiasaan mingguan yang fleksibel.' },
+    { id: 'mood', label: 'Mood Gweh', hash: '#mood', icon: 'smile', desc: 'Check-in suasana hati dan jurnal singkat.' },
+    { id: 'goals', label: 'Target Gweh', hash: '#goals', icon: 'target', desc: 'Target jangka panjang dan milestone.' },
     { id: 'review', label: 'Review Mingguan', hash: '#review', icon: 'calendar', desc: 'Rangkuman data dan refleksi mingguan.' }
   ];
 
