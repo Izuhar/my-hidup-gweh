@@ -377,11 +377,11 @@
               if (status !== 'done') target.completedAt = null;
               if (status === 'done') MH.maybeCompleteRecurring(target, wasDone);
             }
-            MH.toast('Tugas telah diperbarui.', 'success');
+            MH.toast('Sip, tugas udah diperbarui.', 'success');
           } else {
             const task = Object.assign({ id: MH.uid('task'), createdAt: now, updatedAt: now, completedAt: status === 'done' ? now : null, deletedAt: null, recurrenceParent: '' }, data);
             MH.state.tasks.unshift(task);
-            MH.toast('Tugas berhasil dicatat.', 'success');
+            MH.toast('Oke, tugas udah gweh catat.', 'success');
           }
           MH.save();
           MH.closeModal();

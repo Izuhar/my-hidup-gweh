@@ -30,7 +30,7 @@
     return (
       '<section class="card hello-card">' +
         '<p class="eyebrow">' + esc(MH.formatDate(today)) + '</p>' +
-        '<h2 class="hello-title">Halo ' + esc(name) + '. Mari rapikan agenda hari ini.</h2>' +
+        '<h2 class="hello-title">Halo' + esc(name) + '! Gweh bantuin rapihin hari kamu ya.</h2>' +
         '<div class="btn-row">' +
           '<a class="btn btn-secondary" href="#tasks" data-nav="tasks">' + MH.icon('check', 16) + ' Lihat tugas</a>' +
         '</div>' +
@@ -225,7 +225,7 @@
     t.updatedAt = new Date().toISOString();
     const scheduled = checked && MH.maybeCompleteRecurring(t, wasDone);
     MH.save();
-    if (!scheduled) MH.toast(checked ? 'Tugas selesai.' : 'Tugas dibuka kembali.', 'success');
+    if (!scheduled) MH.toast(checked ? 'Mantap, tugas selesai!' : 'Oke, tugas dibuka lagi.', 'success');
   }
 
   function bind() {
