@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="my hidup gweh: catatan tugas, uang, habit, mood, target, dan review mingguan. Tersimpan di perangkat ini." />
+    <title>my hidup gweh</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <meta name="theme-color" content="#28594F" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="./styles.css?v=10" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Sidebar navigasi">
+        <a class="brand" href="#overview" aria-label="my hidup gweh, ke ringkasan">
+          <span class="brand-mark" aria-hidden="true">mh</span>
+          <span class="brand-text">my hidup <span class="brand-soft">gweh</span></span>
+        </a>
+        <nav class="side-nav" id="side-nav" aria-label="Navigasi modul"></nav>
+        <div class="side-foot">
+          <p class="side-note" id="side-note">Tersimpan di perangkat ini</p>
+          <a class="nav-link" href="#settings" data-nav="settings" id="side-settings-link"></a>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <a class="brand mobile-brand" href="#overview" aria-label="my hidup gweh, ke ringkasan">
+              <span class="brand-mark" aria-hidden="true">mh</span>
+              <span class="brand-text">my hidup <span class="brand-soft">gweh</span></span>
+            </a>
+            <p class="topbar-context" id="topbar-context">Ringkasan</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="net-status" id="net-status" role="status">Online</span>
+            <button type="button" class="btn btn-primary" id="top-quick-add" data-action="quick-add"></button>
+            <button type="button" class="avatar-btn" id="avatar-btn" aria-label="Buka pengaturan profil">IZ</button>
+          </div>
+        </header>
+
+        <main id="main-content" tabindex="-1">
+          <section class="view" id="view-overview" data-view="overview" aria-labelledby="h-overview" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Hari ini</p>
+                <h1 id="h-overview">Ringkasan</h1>
+                <p class="view-sub" id="overview-sub"></p>
+              </div>
+              <div class="view-actions" id="overview-actions"></div>
+            </div>
+            <div id="overview-body" class="view-body"></div>
+          </section>
+
+          <section class="view" id="view-tasks" data-view="tasks" aria-labelledby="h-tasks" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Catatan harian</p>
+                <h1 id="h-tasks">Tugas Saya</h1>
+                <p class="view-sub">Pecah pekerjaan jadi langkah kecil, lalu centang satu per satu.</p>
+              </div>
+              <div class="view-actions" id="tasks-actions"></div>
+            </div>
+            <div id="tasks-body" class="view-body"></div>
+          </section>
+
+          <section class="view" id="view-money" data-view="money" aria-labelledby="h-money" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Catatan keuangan</p>
+                <h1 id="h-money">Uang Saya</h1>
+                <p class="view-sub">Catat pemasukan dan pengeluaran, lihat sisa anggaran harianmu.</p>
+              </div>
+              <div class="view-actions" id="money-actions"></div>
+            </div>
+            <div id="money-body" class="view-body"></div>
+          </section>
+
+          <section class="view" id="view-habits" data-view="habits" aria-labelledby="h-habits" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Ritme harian</p>
+                <h1 id="h-habits">Habit Saya</h1>
+                <p class="view-sub">Target mingguan yang fleksibel. Kalau terlewat, mulai lagi sesuai ritmemu.</p>
+              </div>
+              <div class="view-actions" id="habits-actions"></div>
+            </div>
+            <div id="habits-body" class="view-body"></div>
+          </section>
+
+          <section class="view" id="view-mood" data-view="mood" aria-labelledby="h-mood" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Catatan rasa</p>
+                <h1 id="h-mood">Mood Saya</h1>
+                <p class="view-sub">Catat suasana hati tanpa penilaian. Isinya pribadi dan tersimpan di perangkat ini.</p>
+              </div>
+              <div class="view-actions" id="mood-actions"></div>
+            </div>
+            <div id="mood-body" class="view-body"></div>
+          </section>
+
+          <section class="view" id="view-goals" data-view="goals" aria-labelledby="h-goals" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Arah jangka panjang</p>
+                <h1 id="h-goals">Target Saya</h1>
+                <p class="view-sub">Hubungkan target dengan tugas dan habit supaya progresnya terlihat.</p>
+              </div>
+              <div class="view-actions" id="goals-actions"></div>
+            </div>
+            <div id="goals-body" class="view-body"></div>
+          </section>
+
+          <section class="view" id="view-review" data-view="review" aria-labelledby="h-review" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Refleksi mingguan</p>
+                <h1 id="h-review">Review Mingguan</h1>
+                <p class="view-sub">Yuk, lihat apa yang sudah kamu lewati minggu ini.</p>
+              </div>
+              <div class="view-actions" id="review-actions"></div>
+            </div>
+            <div id="review-body" class="view-body"></div>
+          </section>
+
+          <section class="view" id="view-settings" data-view="settings" aria-labelledby="h-settings" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">Preferensi</p>
+                <h1 id="h-settings">Pengaturan</h1>
+                <p class="view-sub">Atur tampilan, format, modul yang aktif, dan cadangan data.</p>
+              </div>
+            </div>
+            <div id="settings-body" class="view-body"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Navigasi utama mobile">
+      <a class="bottom-link" href="#overview" data-nav="overview">
+        <span class="bottom-icon" data-icon="home" aria-hidden="true"></span>
+        <span>Home</span>
+      </a>
+      <a class="bottom-link" href="#tasks" data-nav="tasks">
+        <span class="bottom-icon" data-icon="check" aria-hidden="true"></span>
+        <span>Tugas</span>
+      </a>
+      <a class="bottom-link" href="#money" data-nav="money">
+        <span class="bottom-icon" data-icon="wallet" aria-hidden="true"></span>
+        <span>Uang</span>
+      </a>
+      <button class="bottom-link" type="button" id="open-more" aria-haspopup="dialog" aria-controls="more-sheet">
+        <span class="bottom-icon" data-icon="grid" aria-hidden="true"></span>
+        <span>Lainnya</span>
+      </button>
+    </nav>
+
+    <div class="sheet-layer" id="more-sheet" hidden>
+      <div class="sheet-backdrop" data-close-sheet></div>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="more-sheet-title">
+        <div class="sheet-head">
+          <h2 id="more-sheet-title">Lainnya</h2>
+          <button type="button" class="icon-btn" data-close-sheet aria-label="Tutup menu lainnya"></button>
+        </div>
+        <div class="sheet-grid" id="more-sheet-links"></div>
+      </div>
+    </div>
+
+    <div class="modal-layer" id="modal-root" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal-panel">
+        <div class="modal-head">
+          <h2 id="modal-title">Judul</h2>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Tutup dialog"></button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+    <script src="./js/ui.js?v=10" defer></script>
+    <script src="./js/store.js?v=10" defer></script>
+    <script src="./js/tasks.js?v=10" defer></script>
+    <script src="./js/money.js?v=10" defer></script>
+    <script src="./js/habits.js?v=10" defer></script>
+    <script src="./js/mood.js?v=10" defer></script>
+    <script src="./js/goals.js?v=10" defer></script>
+    <script src="./js/review.js?v=10" defer></script>
+    <script src="./js/settings.js?v=10" defer></script>
+    <script src="./js/overview.js?v=10" defer></script>
+    <script src="./js/app.js?v=10" defer></script>
+  </body>
+</html>
