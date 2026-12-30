@@ -32,7 +32,6 @@
         '<p class="eyebrow">' + esc(MH.formatDate(today)) + '</p>' +
         '<h2 class="hello-title">Halo' + esc(name) + '! Hari ini mau beresin apa dulu?</h2>' +
         '<div class="btn-row">' +
-          '<button type="button" class="btn btn-primary" data-action="quick-add">' + MH.icon('plus', 16) + ' Tambah cepat</button>' +
           '<a class="btn btn-secondary" href="#tasks" data-nav="tasks">' + MH.icon('check', 16) + ' Lihat tugas</a>' +
         '</div>' +
       '</section>'
@@ -203,12 +202,10 @@
 
   function render() {
     const container = document.getElementById('overview-body');
-    const actions = document.getElementById('overview-actions');
     const sub = document.getElementById('overview-sub');
-    if (!container || !actions) return;
+    if (!container) return;
     const w = MH.state.prefs.dashboardWidgets;
     if (sub) sub.textContent = MH.formatDate(MH.today()) + '. Semua catatanmu ada di perangkat ini.';
-    actions.innerHTML = '<button type="button" class="btn btn-primary" data-action="quick-add">' + MH.icon('plus', 16) + ' Tambah</button>';
 
     let html = greetingHtml();
     if (w.stats) html += statsHtml();

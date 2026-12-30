@@ -152,6 +152,7 @@
         '</div>' +
         '<div data-qa-group="expense income" hidden>' +
           '<div class="field"><label class="label" for="qa-amount">Nominal (Rp)</label><input class="input" id="qa-amount" type="text" inputmode="numeric" maxlength="15" placeholder="25000"></div>' +
+          '<fieldset class="field"><legend class="label">Kategori</legend><div class="chip-row" id="qa-cat-chips"></div></fieldset>' +
           '<div class="form-grid">' +
             '<div class="field"><label class="label" for="qa-date">Tanggal</label><input class="input" id="qa-date" type="date" value="' + MH.today() + '"></div>' +
             '<div class="field"><label class="label" for="qa-note">Catatan</label><input class="input" id="qa-note" type="text" maxlength="80" placeholder="Contoh: Kopi pagi"></div>' +
@@ -177,11 +178,38 @@
       html: html,
       onMount: function (body) {
         const typeSel = body.querySelector('#qa-type');
+        const chipsWrap = body.querySelector('#qa-cat-chips');
+        const selectedCat = {
+          expense: (MH.state.categories.expense || [])[0] || '',
+          income: (MH.state.categories.income || [])[0] || ''
+        };
+        function selectedType() {
+          return typeSel.value === 'income' ? 'income' : 'expense';
+        }
+        function renderCatChips(type) {
+          const list = MH.state.categories[type] || [];
+          if (list.indexOf(selectedCat[type]) === -1) selectedCat[type] = list[0] || '';
+          chipsWrap.innerHTML = list.map(function (c) {
+            const on = c === selectedCat[type];
+            return '<button type="button" class="chip' + (on ? ' is-active' : '') + '" data-qa-cat="' + MH.esc(c) + '" aria-pressed="' + on + '">' + MH.esc(c) + '</button>';
+          }).join('');
+        }
+        chipsWrap.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-qa-cat]');
+          if (!btn) return;
+          selectedCat[selectedType()] = btn.getAttribute('data-qa-cat');
+          chipsWrap.querySelectorAll('[data-qa-cat]').forEach(function (b) {
+            const on = b === btn;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        });
         function syncGroups() {
           const v = typeSel.value;
           body.querySelectorAll('[data-qa-group]').forEach(function (g) {
             g.hidden = g.getAttribute('data-qa-group').split(' ').indexOf(v) === -1;
           });
+          if (v === 'expense' || v === 'income') renderCatChips(v);
           const first = body.querySelector('[data-qa-group]:not([hidden]) input');
           if (first) try { first.focus(); } catch (e) { /* ignore */ }
         }
@@ -219,7 +247,7 @@
             if (!amount || amount <= 0) { err.hidden = false; return; }
             MH.state.transactions.unshift({
               id: MH.uid('tx'), type: type, amount: Math.round(amount),
-              category: MH.state.categories[type][0] || 'Lainnya',
+              category: selectedCat[type] || (MH.state.categories[type] || [])[0] || 'Lainnya',
               account: '', note: body.querySelector('#qa-note').value.trim(),
               date: body.querySelector('#qa-date').value || MH.today(), createdAt: now
             });
