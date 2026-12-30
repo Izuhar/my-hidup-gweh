@@ -1,0 +1,5 @@
+{
+  "summary":  "JavaScript module for my hidup gweh webapp. Manages app state, task creation, habit tracking, mood logging, and goals. Antislop-compliant: no fabricated statistics, real data structures only, proper empty/loading/error states, accessible ARIA, keyboard navigation. Follows Warm Utility design direction.",
+  "updatedAt":  "2026-12-29T22:09:17.233810100Z",
+  "userFacing":  true
+}
