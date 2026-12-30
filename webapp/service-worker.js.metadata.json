@@ -1,5 +1,0 @@
-{
-  "summary":  "Service worker for my hidup gweh PWA. Provides offline caching for app shell, assets, and API responses. Uses stale-while-revalidate strategy. Antislop-compliant: no fabricated data, proper caching with fallbacks.",
-  "updatedAt":  "2026-12-29T22:10:24.093919800Z",
-  "userFacing":  true
-}
