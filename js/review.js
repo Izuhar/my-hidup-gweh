@@ -101,7 +101,8 @@
     const actions = document.getElementById('review-actions');
     if (!container || !actions) return;
     actions.innerHTML =
-      '<button type="button" class="btn btn-ghost" data-review-action="prev"' + (ui.weekStart === MH.startOfWeek(MH.today()) ? '' : '') + '>' + MH.icon('left', 16) + ' Minggu lalu</button>' +
+      '<button type="button" class="btn btn-primary" data-review-action="wrapped">' + MH.icon('download', 16) + ' Wrapped bulanan</button>' +
+      '<button type="button" class="btn btn-ghost" data-review-action="prev">' + MH.icon('left', 16) + ' Minggu lalu</button>' +
       '<button type="button" class="btn btn-ghost" data-review-action="next">Minggu depan ' + MH.icon('right', 16) + '</button>';
     const d = computeData();
     const thisWeek = MH.startOfWeek(MH.today());
@@ -189,7 +190,7 @@
         const priorities = [0, 1, 2].map(function (i) { return form.querySelector('#rv-p' + i).value.trim(); });
         MH.state.weeklyReviews[ui.weekStart] = { weekStart: ui.weekStart, reflection: reflection, priorities: priorities, updatedAt: new Date().toISOString() };
         MH.save();
-        MH.toast('Review minggu ini disimpan.', 'success');
+        MH.toast('Sip, review minggu ini udah kesimpen.', 'success');
       });
     }
   }
@@ -202,7 +203,8 @@
       const btn = e.target.closest('[data-review-action]');
       if (!btn) return;
       const action = btn.getAttribute('data-review-action');
-      if (action === 'prev') { ui.weekStart = MH.addDays(ui.weekStart, -7); render(); }
+      if (action === 'wrapped') { if (MH.openWrapped) MH.openWrapped(MH.monthKey(ui.weekStart)); }
+      else if (action === 'prev') { ui.weekStart = MH.addDays(ui.weekStart, -7); render(); }
       else if (action === 'next') { ui.weekStart = MH.addDays(ui.weekStart, 7); render(); }
       else if (action === 'this-week') { ui.weekStart = MH.startOfWeek(MH.today()); render(); }
       else if (action === 'to-task' || action === 'to-goal') {

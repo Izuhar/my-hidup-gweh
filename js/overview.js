@@ -30,7 +30,7 @@
     return (
       '<section class="card hello-card">' +
         '<p class="eyebrow">' + esc(MH.formatDate(today)) + '</p>' +
-        '<h2 class="hello-title">Halo' + esc(name) + '! Hari ini mau beresin apa dulu?</h2>' +
+        '<h2 class="hello-title">Halo' + esc(name) + '! Gweh bantuin rapihin hari kamu ya.</h2>' +
         '<div class="btn-row">' +
           '<a class="btn btn-secondary" href="#tasks" data-nav="tasks">' + MH.icon('check', 16) + ' Lihat tugas</a>' +
         '</div>' +
@@ -94,7 +94,7 @@
             );
           }).join('') + '</ul>'
           : '<div class="empty-state empty-compact"><span class="empty-icon" aria-hidden="true">' + MH.icon('calendar', 24) + '</span>' +
-            '<h3>Belum ada yang dijadwalkan</h3><p>Belum ada yang dijadwalkan. Tambah satu hal kecil untuk memulai.</p>' +
+            '<h3>Belum ada yang dijadwalkan</h3><p>Santai dulu, belum ada tugas buat hari ini. Tambah satu hal kecil kalau kamu siap.</p>' +
             '<a class="btn btn-secondary btn-sm" href="#tasks" data-nav="tasks">' + MH.icon('plus', 14) + ' Tambah tugas</a></div>') +
       '</section>'
     );
@@ -139,46 +139,42 @@
           '<ul class="ov-habit-list">' + habits.map(function (h) {
             const doneToday = MH.isHabitDone(h.id, today);
             const weekDone = MH.habitDoneCount(h.id, ws, we);
+            const streak = MH.habitStreak(h);
             return (
               '<li class="ov-habit-row">' +
                 '<button type="button" class="ov-habit-btn' + (doneToday ? ' is-done' : '') + '" data-ov-habit="' + esc(h.id) + '" aria-pressed="' + doneToday + '" aria-label="' + esc(h.name + (doneToday ? ', tercatat hari ini. Klik untuk membatalkan' : ', belum tercatat hari ini. Klik untuk menandai')) + '">' +
                   MH.icon(doneToday ? 'check' : h.icon, 18) + '</button>' +
                 '<div class="ov-habit-main"><p class="ov-habit-name">' + esc(h.name) + '</p>' +
-                  '<p class="muted small">' + weekDone + '/' + h.targetCount + ' minggu ini' + (doneToday ? ', sudah hari ini' : '') + '</p></div>' +
+                  '<p class="muted small">' + weekDone + '/' + h.targetCount + ' minggu ini' + (streak.weeks > 0 ? ', streak ' + streak.weeks + ' minggu' : '') + (doneToday ? ', sudah hari ini' : '') + '</p></div>' +
               '</li>'
             );
           }).join('') + '</ul>'
-          : '<p class="muted">Belum ada habit aktif. Tambahkan satu kebiasaan kecil di halaman Habit.</p>') +
+          : '<p class="muted">Belum ada habit aktif nih. Bikin satu kebiasaan kecil di halaman Habit.</p>') +
       '</section>'
     );
   }
 
   function moodWidgetHtml() {
     const entry = todayEntry();
-    if (entry) {
-      const m = moodMeta(entry.mood);
+    const btns = MH.MOODS.map(function (m) {
+      const selected = entry && entry.mood === m.value;
       return (
-        '<section class="card" aria-labelledby="ov-mood-title">' +
-          '<div class="card-head"><h2 class="card-title" id="ov-mood-title">Mood hari ini</h2>' +
-            '<a class="link-btn" href="#mood" data-nav="mood">Ubah catatan</a></div>' +
-          '<p class="ov-mood-saved"><span class="mood-pill mood-' + esc(m.value) + '"><span class="mood-dot" aria-hidden="true"></span>' + esc(m.label) + '</span></p>' +
-          (entry.journalText ? '<p class="muted small">' + esc(entry.journalText) + '</p>' : '<p class="muted small">Catatan mood hari ini sudah tersimpan.</p>') +
-          (entry.emotionTags.length ? '<div class="task-meta">' + entry.emotionTags.map(function (t) { return '<span class="meta-chip">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
-        '</section>'
+        '<button type="button" class="mood-tap-btn mood-tap-compact mood-' + m.value + (selected ? ' is-selected' : '') + '"' +
+        ' data-ov-mood="' + m.value + '" aria-pressed="' + Boolean(selected) + '" aria-label="Pilih mood ' + esc(m.label) + '">' +
+        '<span class="mood-emoji" aria-hidden="true">' + esc(m.emoji) + '</span>' +
+        '<span class="mood-tap-label">' + esc(m.short) + '</span>' +
+        '</button>'
       );
-    }
-    const cards = MH.MOODS.map(function (m) {
-      return '<label class="mood-card mood-' + m.value + '"><input type="radio" name="ov-mood" value="' + m.value + '"><span class="mood-card-box"><span class="mood-dot" aria-hidden="true"></span><span>' + esc(m.label) + '</span></span></label>';
     }).join('');
     return (
       '<section class="card" aria-labelledby="ov-mood-title">' +
-        '<div class="card-head"><h2 class="card-title" id="ov-mood-title">Mood check-in</h2>' +
-          '<a class="link-btn" href="#mood" data-nav="mood">Catatan lengkap</a></div>' +
-        '<form id="ov-mood-form" class="form" novalidate>' +
-          '<fieldset class="field"><legend class="label">Pilih mood hari ini</legend><div class="mood-cards mood-cards-compact">' + cards + '</div>' +
-            '<p class="field-error" id="ov-mood-err" hidden>Pilih satu suasana hati dulu.</p></fieldset>' +
-          '<div class="form-actions"><button type="submit" class="btn btn-primary btn-sm">Simpan mood</button></div>' +
-        '</form>' +
+        '<div class="card-head"><h2 class="card-title" id="ov-mood-title">Mood hari ini</h2>' +
+          '<a class="link-btn" href="#mood" data-nav="mood">' + (entry ? 'Tambah detail' : 'Catatan lengkap') + '</a></div>' +
+        (entry
+          ? '<p class="ov-mood-saved"><span class="mood-pill mood-' + esc(moodMeta(entry.mood).value) + '"><span aria-hidden="true">' + esc(moodMeta(entry.mood).emoji) + '</span>' + esc(moodMeta(entry.mood).label) + '</span> <span class="muted small">Tap emoji lain kalau mau ganti.</span></p>'
+          : '<p class="muted small">Sekali tap emoji, langsung kesimpen buat hari ini.</p>') +
+        '<div class="mood-tap-grid mood-tap-grid-compact" role="group" aria-label="Catat mood sekali tap">' + btns + '</div>' +
+        (entry && entry.journalText ? '<p class="muted small ov-mood-note">' + esc(entry.journalText) + '</p>' : '') +
       '</section>'
     );
   }
@@ -218,23 +214,6 @@
     if (blocks.length) html += '<div class="ov-grid">' + blocks.join('') + '</div>';
     else html += '<div class="empty-state"><span class="empty-icon" aria-hidden="true">' + MH.icon('grid', 28) + '</span><h3>Semua widget disembunyikan</h3><p>Aktifkan lagi widget yang ingin kamu lihat di halaman Pengaturan.</p><a class="btn btn-secondary" href="#settings" data-nav="settings">Buka Pengaturan</a></div>';
     container.innerHTML = html;
-
-    const moodForm = container.querySelector('#ov-mood-form');
-    if (moodForm) {
-      moodForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const picked = moodForm.querySelector('input[name="ov-mood"]:checked');
-        const err = container.querySelector('#ov-mood-err');
-        if (!picked) { err.hidden = false; return; }
-        err.hidden = true;
-        MH.state.moodEntries.push({
-          id: MH.uid('mood'), date: MH.today(), mood: picked.value,
-          emotionTags: [], contextTags: [], journalText: '', createdAt: new Date().toISOString()
-        });
-        MH.save();
-        MH.toast('Mood hari ini tercatat.', 'success');
-      });
-    }
   }
 
   function toggleTask(id, checked) {
@@ -246,7 +225,7 @@
     t.updatedAt = new Date().toISOString();
     const scheduled = checked && MH.maybeCompleteRecurring(t, wasDone);
     MH.save();
-    if (!scheduled) MH.toast(checked ? 'Tugas selesai.' : 'Tugas dibuka lagi.', 'success');
+    if (!scheduled) MH.toast(checked ? 'Mantap, tugas selesai!' : 'Oke, tugas dibuka lagi.', 'success');
   }
 
   function bind() {
@@ -257,13 +236,32 @@
       if (cb) toggleTask(cb.getAttribute('data-ov-task'), cb.checked);
     });
     container.addEventListener('click', function (e) {
+      const mb = e.target.closest('[data-ov-mood]');
+      if (mb) {
+        const moodVal = mb.getAttribute('data-ov-mood');
+        const meta = moodMeta(moodVal);
+        const existing = todayEntry();
+        if (existing) {
+          existing.mood = moodVal;
+          MH.save();
+          MH.toast('Mood diperbarui jadi ' + meta.emoji + ' ' + meta.label + '.', 'success');
+        } else {
+          MH.state.moodEntries.push({
+            id: MH.uid('mood'), date: MH.today(), mood: moodVal,
+            emotionTags: [], contextTags: [], journalText: '', createdAt: new Date().toISOString()
+          });
+          MH.save();
+          MH.toast('Sip, mood ' + meta.emoji + ' ' + meta.label + ' langsung kesimpen.', 'success');
+        }
+        return;
+      }
       const hb = e.target.closest('[data-ov-habit]');
       if (hb) {
         const id = hb.getAttribute('data-ov-habit');
         const done = MH.toggleHabitLog(id, MH.today());
         const h = MH.state.habits.find(function (x) { return x.id === id; });
         MH.save();
-        if (h) MH.toast(h.name + (done ? ' tercatat hari ini.' : ' dibatalkan untuk hari ini.'), 'success');
+        if (h) MH.toast(h.name + (done ? ' kece! Sudah kecatat hari ini.' : ' dibatalkan buat hari ini.'), 'success');
         return;
       }
       const open = e.target.closest('[data-ov-task-open]');

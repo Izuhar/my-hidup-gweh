@@ -66,7 +66,24 @@
     const target = h.targetCount;
     const reached = done >= target;
     const cons = monthConsistency(h);
-    const statusLabel = reached ? 'Target minggu ini tercapai' : done + ' dari ' + target + ' tercatat';
+    const streak = MH.habitStreak(h);
+    const skipMonth = MH.monthKey(ui.weekStart);
+    const skipInfo = MH.habitSkipInfo(h.id, skipMonth);
+    const isSkipped = MH.isHabitWeekSkipped(h.id, ui.weekStart);
+    const statusLabel = reached
+      ? 'Target minggu ini tercapai'
+      : isSkipped
+        ? 'Pakai jatah bolos minggu ini'
+        : done + ' dari ' + target + ' tercatat';
+    const streakText = streak.weeks > 0
+      ? 'Streak santai: ' + streak.weeks + ' minggu'
+      : 'Streak santai: 0 minggu';
+    const skipText = 'Jatah bolos ' + MH.MONTH_SHORT[Number(skipMonth.slice(5, 7)) - 1] + ': ' + skipInfo.remaining + '/' + skipInfo.limit;
+    const canToggleSkip = isSkipped || (!reached && skipInfo.remaining > 0);
+    const skipBtn = canToggleSkip
+      ? '<button type="button" class="btn ' + (isSkipped ? 'btn-ghost' : 'btn-secondary') + ' btn-sm" data-habit-action="toggle-skip" data-id="' + esc(h.id) + '" data-week="' + esc(ui.weekStart) + '" aria-pressed="' + isSkipped + '">' +
+        (isSkipped ? 'Batalkan bolos' : 'Pakai jatah bolos') + '</button>'
+      : '';
     const days = dates.map(function (ds) {
       const isDone = MH.isHabitDone(h.id, ds);
       const isToday = ds === today;
@@ -94,7 +111,12 @@
           '</div>' +
         '</div>' +
         (h.note ? '<p class="habit-note">' + esc(h.note) + '</p>' : '') +
-        '<div class="habit-progress-line"><span class="habit-count">' + done + '/' + target + '</span><span class="habit-status' + (reached ? ' is-reached' : '') + '">' + esc(statusLabel) + '</span></div>' +
+        '<div class="habit-progress-line"><span class="habit-count">' + done + '/' + target + '</span><span class="habit-status' + (reached || isSkipped ? ' is-reached' : '') + '">' + esc(statusLabel) + '</span></div>' +
+        '<div class="habit-streak-row">' +
+          '<span class="meta-chip chip-brand">' + esc(streakText) + '</span>' +
+          '<span class="meta-chip">' + esc(skipText) + '</span>' +
+          skipBtn +
+        '</div>' +
         '<div class="day-row" role="group" aria-label="Catatan harian ' + esc(h.name) + ' minggu ini">' + days + '</div>' +
         '<div class="habit-foot">' +
           '<span class="muted">Konsistensi ' + esc(MH.MONTH_SHORT[Number(MH.monthKey(today).slice(5, 7)) - 1]) + ': ' + cons.pct + '% (' + cons.done + ' dari ' + cons.expected + ' hari aktif)</span>' +
@@ -136,12 +158,12 @@
         (active.length ?
           '<div class="week-summary"><div class="week-summary-head"><span>Progres mingguan semua habit</span><strong>' + totalDone + ' dari ' + totalTarget + ' target (' + pct + '%)</strong></div>' +
           '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
-          '<p class="muted small">Hitung per minggu, bukan per hari. Kalau satu hari terlewat, kamu bisa lanjut ke hari berikutnya.</p>' +
+          '<p class="muted small">Streak santai dihitung per minggu sesuai target, plus 1 jatah bolos per bulan biar nggak stres kalau lagi sibuk.</p>' +
           (!isThisWeek ? '<button type="button" class="btn btn-secondary btn-sm" data-habit-action="this-week">Kembali ke minggu ini</button>' : '') +
           '</div>' : '') +
       '</div>';
     if (!active.length) {
-      html += '<div class="empty-state"><span class="empty-icon" aria-hidden="true">' + MH.icon('repeat', 28) + '</span><h3>Belum ada habit aktif</h3><p>Mulai dari satu kebiasaan kecil yang realistis untuk ritmemu.</p><button type="button" class="btn btn-primary" data-habit-action="new">' + MH.icon('plus', 16) + ' Habit pertama</button></div>';
+      html += '<div class="empty-state"><span class="empty-icon" aria-hidden="true">' + MH.icon('repeat', 28) + '</span><h3>Belum ada habit aktif</h3><p>Mulai dari satu kebiasaan kecil yang santai dan realistis buat ritme kamu.</p><button type="button" class="btn btn-primary" data-habit-action="new">' + MH.icon('plus', 16) + ' Habit pertama</button></div>';
     } else {
       html += '<div class="habit-list">' + active.map(habitCard).join('') + '</div>';
     }
@@ -264,12 +286,22 @@
       const action = btn.getAttribute('data-habit-action');
       const id = btn.getAttribute('data-id');
       if (action === 'new') openHabitModal(null);
+      else if (action === 'toggle-skip') {
+        const ws = btn.getAttribute('data-week') || ui.weekStart;
+        const res = MH.toggleHabitSkip(id, ws);
+        if (!res.ok) {
+          MH.toast('Jatah bolos bulan ini udah kepakai (1/bulan).', 'warning');
+          return;
+        }
+        MH.save();
+        MH.toast(res.skipped ? 'Aman, jatah bolos minggu ini dipakai. Streak tetap jalan.' : 'Jatah bolos dibatalkan dan dikembalikan.', 'success');
+      }
       else if (action === 'toggle') {
         const date = btn.getAttribute('data-date');
         const nowDone = MH.toggleHabitLog(id, date);
         MH.save();
         const h = MH.state.habits.find(function (x) { return x.id === id; });
-        if (nowDone && h) MH.toast(MH.dayName(date) + ': ' + h.name + ' tercatat.', 'success');
+        if (nowDone && h) MH.toast(MH.dayName(date) + ': ' + h.name + ' kece, kecatat!', 'success');
         else if (h) MH.toast('Catatan ' + h.name + ' dibatalkan.', 'success');
       }
       else if (action === 'edit') { const h = MH.state.habits.find(function (x) { return x.id === id; }); if (h) openHabitModal(h); }
