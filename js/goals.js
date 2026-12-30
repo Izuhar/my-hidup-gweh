@@ -83,7 +83,7 @@
     }).join('') + '</div>';
     if (!list.length) {
       const copy = {
-        active: ['Belum ada target aktif', 'Tulis satu target yang ingin kamu capai, lalu pecah jadi milestone atau hubungkan ke tugas.'],
+        active: ['Belum ada target aktif', 'Tulis satu target yang pengen kamu capai, lalu pecah jadi milestone atau tautkan ke tugas.'],
         done: ['Belum ada target selesai', 'Target yang kamu tandai selesai akan muncul di sini.'],
         archived: ['Arsip kosong', 'Target yang diarsipkan akan muncul di sini dan bisa diaktifkan lagi.']
       }[ui.filter];
@@ -179,10 +179,10 @@
           if (isEdit) {
             const t = MH.state.goals.find(function (x) { return x.id === existing.id; });
             if (t) Object.assign(t, data, { updatedAt: new Date().toISOString() });
-            MH.toast('Target diperbarui.', 'success');
+            MH.toast('Sip, target udah diperbarui.', 'success');
           } else {
             MH.state.goals.unshift(Object.assign({ id: MH.uid('goal'), status: 'active', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }, data));
-            MH.toast('Target ditambahkan.', 'success');
+            MH.toast('Oke, target udah gweh catat.', 'success');
           }
           MH.save();
           MH.closeModal();
@@ -208,7 +208,7 @@
       else if (action === 'edit') { const g = MH.state.goals.find(function (x) { return x.id === id; }); if (g) openGoalModal(g); }
       else if (action === 'done') {
         const g = MH.state.goals.find(function (x) { return x.id === id; });
-        if (g) { g.status = 'done'; g.updatedAt = new Date().toISOString(); MH.save(); MH.toast('Target ditandai selesai.', 'success'); }
+        if (g) { g.status = 'done'; g.updatedAt = new Date().toISOString(); MH.save(); MH.toast('Mantap, target selesai!', 'success'); }
       }
       else if (action === 'archive') {
         const g = MH.state.goals.find(function (x) { return x.id === id; });

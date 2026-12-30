@@ -15,11 +15,11 @@
   MH.MONTH_SHORT = MONTH_SHORT;
 
   MH.MOODS = [
-    { value: 'very-good', label: 'Sangat Baik', short: 'Sangat baik', tone: 'mint', level: 5 },
-    { value: 'good', label: 'Baik', short: 'Baik', tone: 'sage', level: 4 },
-    { value: 'neutral', label: 'Biasa', short: 'Biasa', tone: 'butter', level: 3 },
-    { value: 'low', label: 'Rendah', short: 'Rendah', tone: 'peach', level: 2 },
-    { value: 'very-low', label: 'Sangat Rendah', short: 'Sangat rendah', tone: 'lavender', level: 1 }
+    { value: 'very-good', label: 'Sangat Baik', short: 'Sangat baik', emoji: '😄', tone: 'mint', level: 5 },
+    { value: 'good', label: 'Baik', short: 'Baik', emoji: '🙂', tone: 'sage', level: 4 },
+    { value: 'neutral', label: 'Biasa', short: 'Biasa', emoji: '😐', tone: 'butter', level: 3 },
+    { value: 'low', label: 'Rendah', short: 'Rendah', emoji: '😔', tone: 'peach', level: 2 },
+    { value: 'very-low', label: 'Sangat Rendah', short: 'Sangat rendah', emoji: '😢', tone: 'lavender', level: 1 }
   ];
 
   MH.EMOTION_TAGS = ['Senang', 'Tenang', 'Bersemangat', 'Bersyukur', 'Cemas', 'Lelah', 'Kecewa', 'Bingung', 'Marah', 'Bangga'];
@@ -202,6 +202,7 @@
       tasks: [],
       habits: [],
       habitLogs: [],
+      habitSkips: {},
       moodEntries: [],
       goals: [],
       transactions: [],
@@ -369,6 +370,21 @@
         }
       }
     });
+    s.habitSkips = {};
+    if (raw.habitSkips && typeof raw.habitSkips === 'object' && !Array.isArray(raw.habitSkips)) {
+      Object.keys(raw.habitSkips).forEach(function (hid) {
+        const arr = raw.habitSkips[hid];
+        if (!Array.isArray(arr)) return;
+        const clean = [];
+        const seen = {};
+        arr.forEach(function (ws) {
+          if (typeof ws !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ws) || seen[ws]) return;
+          seen[ws] = true;
+          clean.push(ws);
+        });
+        if (clean.length) s.habitSkips[hid] = clean.sort();
+      });
+    }
     s.weeklyReviews = raw.weeklyReviews && typeof raw.weeklyReviews === 'object' ? raw.weeklyReviews : {};
     return s;
   }
@@ -453,6 +469,78 @@
     return MH.state.habitLogs.filter(function (l) {
       return l.habitId === habitId && l.date >= fromDate && l.date <= toDate;
     }).length;
+  };
+  MH.habitSkipLimit = 1;
+  MH.habitSkipsFor = function (habitId) {
+    if (!MH.state.habitSkips || typeof MH.state.habitSkips !== 'object') return [];
+    const list = MH.state.habitSkips[habitId];
+    return Array.isArray(list) ? list : [];
+  };
+  MH.isHabitWeekSkipped = function (habitId, weekStart) {
+    return MH.habitSkipsFor(habitId).indexOf(weekStart) !== -1;
+  };
+  MH.habitSkipInfo = function (habitId, monthKey) {
+    const mk = monthKey || MH.monthKey(MH.today());
+    const usedWeeks = MH.habitSkipsFor(habitId).filter(function (ws) { return MH.monthKey(ws) === mk; });
+    const limit = MH.habitSkipLimit;
+    return {
+      month: mk,
+      used: usedWeeks.length,
+      limit: limit,
+      remaining: Math.max(0, limit - usedWeeks.length),
+      weeks: usedWeeks
+    };
+  };
+  MH.toggleHabitSkip = function (habitId, weekStart) {
+    MH.state.habitSkips = MH.state.habitSkips || {};
+    const list = MH.habitSkipsFor(habitId).slice();
+    const idx = list.indexOf(weekStart);
+    if (idx !== -1) {
+      list.splice(idx, 1);
+      if (list.length) MH.state.habitSkips[habitId] = list;
+      else delete MH.state.habitSkips[habitId];
+      return { ok: true, skipped: false };
+    }
+    const info = MH.habitSkipInfo(habitId, MH.monthKey(weekStart));
+    if (info.remaining <= 0) {
+      return { ok: false, skipped: false, reason: 'limit' };
+    }
+    list.push(weekStart);
+    list.sort();
+    MH.state.habitSkips[habitId] = list;
+    return { ok: true, skipped: true };
+  };
+  MH.habitStreak = function (habit) {
+    if (!habit || !habit.id) return { weeks: 0, skippedUsedInStreak: 0, currentMet: false, currentSkipped: false };
+    const thisWeek = MH.startOfWeek(MH.today());
+    const target = Math.max(1, Number(habit.targetCount) || 1);
+    let streak = 0;
+    let skippedCount = 0;
+    let currentMet = false;
+    let currentSkipped = false;
+    for (let i = 0; i < 520; i++) {
+      const ws = MH.addDays(thisWeek, -7 * i);
+      const we = MH.addDays(ws, 6);
+      const done = MH.habitDoneCount(habit.id, ws, we);
+      const met = done >= target;
+      const skipped = MH.isHabitWeekSkipped(habit.id, ws);
+      if (i === 0) {
+        currentMet = met;
+        currentSkipped = skipped;
+        if (met || skipped) {
+          streak++;
+          if (!met && skipped) skippedCount++;
+        }
+        continue;
+      }
+      if (met || skipped) {
+        streak++;
+        if (!met && skipped) skippedCount++;
+      } else {
+        break;
+      }
+    }
+    return { weeks: streak, skippedUsedInStreak: skippedCount, currentMet: currentMet, currentSkipped: currentSkipped };
   };
   MH.maybeCompleteRecurring = function (task, wasDone) {
     if (!task || !task.recurrence || task.recurrence === 'none') return false;

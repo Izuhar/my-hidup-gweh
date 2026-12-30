@@ -117,7 +117,7 @@
       }).join('') + '</ul>';
     }
     if (!MH.state.tasks.some(function (t) { return !t.deletedAt; })) {
-      return emptyBlock('Belum ada tugas', 'Belum ada yang dijadwalkan. Tambah satu hal kecil untuk memulai.', 'Tambah tugas', 'new');
+      return emptyBlock('Belum ada tugas', 'Santai dulu, belum ada tugas yang dijadwalkan. Tambah satu hal kecil buat mulai.', 'Tambah tugas', 'new');
     }
     if (!list.length) {
       return emptyBlock('Tidak ada tugas yang cocok', 'Coba ubah filter, kategori, atau kata pencarianmu.', 'Reset filter', 'reset-filter');
@@ -377,11 +377,11 @@
               if (status !== 'done') target.completedAt = null;
               if (status === 'done') MH.maybeCompleteRecurring(target, wasDone);
             }
-            MH.toast('Tugas diperbarui.', 'success');
+            MH.toast('Sip, tugas udah diperbarui.', 'success');
           } else {
             const task = Object.assign({ id: MH.uid('task'), createdAt: now, updatedAt: now, completedAt: status === 'done' ? now : null, deletedAt: null, recurrenceParent: '' }, data);
             MH.state.tasks.unshift(task);
-            MH.toast('Tugas ditambahkan.', 'success');
+            MH.toast('Oke, tugas udah gweh catat.', 'success');
           }
           MH.save();
           MH.closeModal();
@@ -507,7 +507,7 @@
         if (t) {
           t.deletedAt = null;
           MH.save();
-          MH.toast('Tugas dipulihkan.', 'success');
+          MH.toast('Tugas balik lagi dari sampah.', 'success');
         }
       } else if (action === 'purge') {
         const t = MH.state.tasks.find(function (x) { return x.id === id; });

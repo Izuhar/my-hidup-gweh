@@ -14,14 +14,22 @@
   }
   function pill(mood) {
     const m = moodMeta(mood);
-    return '<span class="mood-pill mood-' + esc(m.value) + '"><span class="mood-dot" aria-hidden="true"></span>' + esc(m.label) + '</span>';
+    return '<span class="mood-pill mood-' + esc(m.value) + '"><span aria-hidden="true">' + esc(m.emoji) + '</span>' + esc(m.label) + '</span>';
   }
 
   function checkinHtml() {
     const today = MH.today();
     const existing = entryFor(today);
     const moods = MH.MOODS.map(function (m) {
-      return '<label class="mood-card mood-' + m.value + '"><input type="radio" name="mood" value="' + m.value + '"' + (existing && existing.mood === m.value ? ' checked' : '') + '><span class="mood-card-box"><span class="mood-dot" aria-hidden="true"></span><span>' + esc(m.label) + '</span></span></label>';
+      const selected = existing && existing.mood === m.value;
+      return (
+        '<button type="button" class="mood-tap-btn mood-' + m.value + (selected ? ' is-selected' : '') + '"' +
+        ' data-mood-action="quick-pick" data-mood="' + m.value + '" aria-pressed="' + Boolean(selected) + '"' +
+        ' aria-label="Pilih mood ' + esc(m.label) + '">' +
+        '<span class="mood-emoji" aria-hidden="true">' + esc(m.emoji) + '</span>' +
+        '<span class="mood-tap-label">' + esc(m.label) + '</span>' +
+        '</button>'
+      );
     }).join('');
     const emo = MH.EMOTION_TAGS.map(function (t) {
       const checked = existing && existing.emotionTags.indexOf(t) !== -1;
@@ -34,13 +42,19 @@
     return (
       '<div class="card mood-card-wrap">' +
         '<div class="card-head"><h2 class="card-title">Check-in hari ini</h2><span class="muted">' + esc(MH.formatDate(today)) + '</span></div>' +
-        (existing ? '<p class="muted small">Sudah ada catatan untuk hari ini. Kamu bisa memperbaruinya di bawah.</p>' : '<p class="muted small">Pilih suasana hatimu hari ini. Tidak ada jawaban yang salah.</p>') +
-        '<form id="mood-inline-form" class="form" novalidate>' +
-          '<fieldset class="field"><legend class="label">Suasana hati</legend><div class="mood-cards">' + moods + '</div><p class="field-error" id="mood-err" hidden>Pilih satu suasana hati dulu.</p></fieldset>' +
-          '<fieldset class="field"><legend class="label">Emosi yang terasa (boleh lebih dari satu)</legend><div class="tag-checks">' + emo + '</div></fieldset>' +
-          '<fieldset class="field"><legend class="label">Konteks (opsional)</legend><div class="tag-checks">' + ctx + '</div></fieldset>' +
-          '<div class="field"><label class="label" for="mood-journal">Jurnal singkat (opsional)</label><textarea class="input" id="mood-journal" rows="3" maxlength="1000" placeholder="Ceritakan singkat apa yang terjadi hari ini">' + esc(existing ? existing.journalText : '') + '</textarea></div>' +
-          '<div class="modal-actions"><button type="submit" class="btn btn-primary">' + (existing ? 'Perbarui catatan hari ini' : 'Simpan mood hari ini') + '</button></div>' +
+        (existing ? '<p class="muted small">Mood hari ini sudah tersimpan: ' + esc(moodMeta(existing.mood).emoji + ' ' + moodMeta(existing.mood).label) + '. Tap emoji lain buat ganti.</p>' : '<p class="muted small">Sekali tap emoji, langsung tersimpan. Bebas diubah kapan aja.</p>') +
+        '<div class="mood-tap-grid" role="group" aria-label="Catat mood sekali tap">' + moods + '</div>' +
+        '<form id="mood-inline-form" class="form mood-detail-form" novalidate>' +
+          '<details class="mood-details"' + (existing && (existing.emotionTags.length || existing.contextTags.length || existing.journalText) ? ' open' : '') + '>' +
+            '<summary class="mood-details-summary">Tambah detail atau jurnal singkat (opsional)</summary>' +
+            '<div class="mood-details-body">' +
+              '<fieldset class="field"><legend class="label">Emosi yang terasa (boleh lebih dari satu)</legend><div class="tag-checks">' + emo + '</div></fieldset>' +
+              '<fieldset class="field"><legend class="label">Konteks (opsional)</legend><div class="tag-checks">' + ctx + '</div></fieldset>' +
+              '<div class="field"><label class="label" for="mood-journal">Jurnal singkat (opsional)</label><textarea class="input" id="mood-journal" rows="3" maxlength="1000" placeholder="Ceritain singkat apa yang lagi kamu rasain hari ini">' + esc(existing ? existing.journalText : '') + '</textarea></div>' +
+              '<p class="field-error" id="mood-err" hidden>Tap satu emoji mood di atas dulu.</p>' +
+              '<div class="modal-actions"><button type="submit" class="btn btn-primary">' + (existing ? 'Simpan detail' : 'Simpan mood dan detail') + '</button></div>' +
+            '</div>' +
+          '</details>' +
         '</form>' +
       '</div>'
     );
@@ -64,7 +78,7 @@
     return (
       '<div class="stat-grid stat-grid-3">' +
         '<div class="stat-card"><p class="stat-label">Check-in bulan ini</p><p class="stat-value">' + monthEntries.length + ' hari</p><p class="stat-note">' + esc(MH.monthLabel(mk)) + '</p></div>' +
-        '<div class="stat-card"><p class="stat-label">Paling sering tercatat</p><p class="stat-value stat-value-sm">' + (top ? esc(moodMeta(top).label) : 'Belum ada') + '</p><p class="stat-note">' + (top ? counts[top] + ' hari pada ' + MH.monthLabel(mk) : 'Catat mood pertamamu') + '</p></div>' +
+        '<div class="stat-card"><p class="stat-label">Paling sering tercatat</p><p class="stat-value stat-value-sm">' + (top ? esc(moodMeta(top).emoji + ' ' + moodMeta(top).label) : 'Belum ada') + '</p><p class="stat-note">' + (top ? counts[top] + ' hari pada ' + MH.monthLabel(mk) : 'Catat mood pertamamu') + '</p></div>' +
         '<div class="stat-card"><p class="stat-label">Ringkasan minggu ini</p><p class="stat-note stat-note-lg">' + esc(weekNote) + '</p></div>' +
       '</div>'
     );
@@ -89,7 +103,7 @@
         '<div class="cal-cell mood-cell' + (ds === today ? ' is-today' : '') + '">' +
           '<button type="button" class="mood-day-btn' + (e ? ' has-entry mood-bg-' + esc(e.mood) : '') + '" data-mood-action="' + (e ? 'detail' : 'add-day') + '" data-date="' + ds + '"' + (e ? ' data-id="' + esc(e.id) + '"' : '') + ' aria-label="' + esc(MH.formatDate(ds, 'short') + (e ? ', mood ' + moodMeta(e.mood).label : ', belum ada catatan. Klik untuk mencatat')) + '">' +
             '<span class="cal-daynum">' + d + '</span>' +
-            (e ? '<span class="mood-cell-label">' + esc(moodMeta(e.mood).short) + '</span>' : '<span class="mood-cell-add" aria-hidden="true">+</span>') +
+            (e ? '<span class="mood-cell-emoji" aria-hidden="true">' + esc(moodMeta(e.mood).emoji) + '</span><span class="mood-cell-label">' + esc(moodMeta(e.mood).short) + '</span>' : '<span class="mood-cell-add" aria-hidden="true">+</span>') +
           '</button>' +
         '</div>';
     }
@@ -109,7 +123,7 @@
   function historyHtml() {
     const list = MH.state.moodEntries.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
     if (!list.length) {
-      return '<div class="card"><h2 class="card-title">Riwayat catatan</h2><p class="muted">Belum ada catatan mood. Mulai dari check-in hari ini.</p></div>';
+      return '<div class="card"><h2 class="card-title">Riwayat catatan</h2><p class="muted">Belum ada catatan mood nih. Tap emoji di atas buat mulai.</p></div>';
     }
     return (
       '<div class="card"><div class="card-head"><h2 class="card-title">Riwayat catatan (' + list.length + ')</h2>' +
@@ -135,6 +149,7 @@
     const actions = document.getElementById('mood-actions');
     if (!container || !actions) return;
     actions.innerHTML =
+      '<button type="button" class="btn btn-primary" data-mood-action="wrapped">' + MH.icon('download', 16) + ' Wrapped bulanan</button>' +
       '<button type="button" class="btn btn-ghost" data-mood-action="export">' + MH.icon('download', 16) + ' Ekspor JSON</button>';
     container.innerHTML =
       summaryHtml() +
@@ -154,31 +169,45 @@
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        const moodEl = form.querySelector('input[name="mood"]:checked');
+        const existing = entryFor(MH.today());
         const err = container.querySelector('#mood-err');
-        if (!moodEl) { err.hidden = false; return; }
-        err.hidden = true;
+        if (!existing) {
+          if (err) err.hidden = false;
+          return;
+        }
+        if (err) err.hidden = true;
         const data = {
-          mood: moodEl.value,
+          mood: existing.mood,
           emotionTags: Array.prototype.slice.call(form.querySelectorAll('input[name="emotionTags"]:checked')).map(function (c) { return c.value; }),
           contextTags: Array.prototype.slice.call(form.querySelectorAll('input[name="contextTags"]:checked')).map(function (c) { return c.value; }),
           journalText: form.querySelector('#mood-journal').value.trim()
         };
-        saveMood(MH.today(), data, entryFor(MH.today()));
+        saveMood(MH.today(), data, existing);
       });
     }
   }
 
   function saveMood(date, data, existing) {
+    const meta = moodMeta(data.mood);
     if (existing) {
       Object.assign(existing, data);
-      MH.toast('Catatan mood diperbarui.', 'success');
+      MH.toast('Mood diperbarui jadi ' + meta.emoji + ' ' + meta.label + '.', 'success');
     } else {
       MH.state.moodEntries.push(Object.assign({ id: MH.uid('mood'), date: date, createdAt: new Date().toISOString() }, data));
-      MH.toast('Mood berhasil dicatat.', 'success');
+      MH.toast('Sip, mood ' + meta.emoji + ' ' + meta.label + ' langsung kesimpen.', 'success');
     }
     ui.month = MH.monthKey(date);
     MH.save();
+  }
+
+  function quickPickToday(moodVal) {
+    const today = MH.today();
+    const existing = entryFor(today);
+    if (existing) {
+      saveMood(today, { mood: moodVal }, existing);
+    } else {
+      saveMood(today, { mood: moodVal, emotionTags: [], contextTags: [], journalText: '' }, null);
+    }
   }
 
   function openMoodDetail(id) {
@@ -209,7 +238,7 @@
   function openMoodModal(date, existing) {
     const e = existing || { mood: '', emotionTags: [], contextTags: [], journalText: '' };
     const moods = MH.MOODS.map(function (m) {
-      return '<label class="mood-card mood-' + m.value + '"><input type="radio" name="mood" value="' + m.value + '"' + (e.mood === m.value ? ' checked' : '') + '><span class="mood-card-box"><span class="mood-dot" aria-hidden="true"></span><span>' + esc(m.label) + '</span></span></label>';
+      return '<label class="mood-card mood-' + m.value + '"><input type="radio" name="mood" value="' + m.value + '"' + (e.mood === m.value ? ' checked' : '') + '><span class="mood-card-box"><span class="mood-emoji mood-emoji-sm" aria-hidden="true">' + esc(m.emoji) + '</span><span>' + esc(m.label) + '</span></span></label>';
     }).join('');
     const emo = MH.EMOTION_TAGS.map(function (t) {
       return '<label class="tag-check"><input type="checkbox" name="emotionTags" value="' + esc(t) + '"' + (e.emotionTags.indexOf(t) !== -1 ? ' checked' : '') + '><span>' + esc(t) + '</span></label>';
@@ -264,7 +293,9 @@
       if (!btn) return;
       const action = btn.getAttribute('data-mood-action');
       const id = btn.getAttribute('data-id');
-      if (action === 'export') exportMood();
+      if (action === 'quick-pick') quickPickToday(btn.getAttribute('data-mood'));
+      else if (action === 'wrapped') { if (MH.openWrapped) MH.openWrapped(ui.month); }
+      else if (action === 'export') exportMood();
       else if (action === 'view') { ui.view = btn.getAttribute('data-view'); render(); }
       else if (action === 'prev-month') { ui.month = MH.shiftMonth(ui.month, -1); render(); }
       else if (action === 'next-month') { ui.month = MH.shiftMonth(ui.month, 1); render(); }

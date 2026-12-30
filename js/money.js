@@ -153,7 +153,7 @@
     const list = filteredTx();
     const all = monthTx(ui.month);
     if (!all.length) {
-      return '<div class="empty-state"><span class="empty-icon" aria-hidden="true">' + MH.icon('wallet', 28) + '</span><h3>Belum ada transaksi</h3><p>Catat pemasukan atau pengeluaran pertama bulan ini.</p><button type="button" class="btn btn-primary" data-money-action="new-tx">' + MH.icon('plus', 16) + ' Catat transaksi</button></div>';
+      return '<div class="empty-state"><span class="empty-icon" aria-hidden="true">' + MH.icon('wallet', 28) + '</span><h3>Belum ada transaksi</h3><p>Belum ada catatan bulan ini nih. Yuk catat pemasukan atau pengeluaran pertamamu.</p><button type="button" class="btn btn-primary" data-money-action="new-tx">' + MH.icon('plus', 16) + ' Catat transaksi</button></div>';
     }
     if (!list.length) return '<p class="muted">Tidak ada transaksi yang cocok dengan pencarian atau filter.</p>';
     return '<ul class="tx-list">' + list.map(function (t) {
@@ -276,10 +276,10 @@
           if (isEdit) {
             const target = MH.state.transactions.find(function (x) { return x.id === existing.id; });
             if (target) Object.assign(target, data);
-            MH.toast('Transaksi diperbarui.', 'success');
+            MH.toast('Sip, transaksi udah diperbarui.', 'success');
           } else {
             MH.state.transactions.unshift(Object.assign({ id: MH.uid('tx'), createdAt: new Date().toISOString() }, data));
-            MH.toast('Transaksi dicatat.', 'success');
+            MH.toast('Oke, transaksi udah gweh catat.', 'success');
           }
           ui.month = MH.monthKey(data.date);
           MH.save();

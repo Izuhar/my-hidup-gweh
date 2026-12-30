@@ -951,3 +951,103 @@ select.input { cursor: pointer; }
 .mood-card-wrap { display: block; }
 .subtask-editor > .btn { align-self: flex-start; }
 .habit-foot .row-actions { gap: 0.65rem; }
+.habit-streak-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.habit-streak-row .btn-sm { min-height: 36px; padding: 0.25rem 0.65rem; font-size: 0.78rem; }
+
+/* One-tap emoji mood */
+.mood-tap-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.mood-tap-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 68px;
+  padding: 0.45rem 0.2rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  min-width: 0;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.mood-tap-btn:hover { border-color: var(--color-brand); background: var(--color-surface-soft); }
+.mood-tap-btn:active { transform: scale(0.97); }
+.mood-tap-btn.is-selected {
+  border-color: var(--color-brand);
+  background: var(--color-mint-soft);
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+}
+.mood-emoji { font-size: 1.55rem; line-height: 1.1; }
+.mood-emoji-sm { font-size: 1.25rem; line-height: 1.1; }
+.mood-tap-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.mood-tap-grid-compact .mood-tap-btn { min-height: 58px; padding: 0.35rem 0.15rem; }
+.mood-tap-grid-compact .mood-emoji { font-size: 1.35rem; }
+.mood-cell-emoji { font-size: 0.95rem; line-height: 1.1; }
+.ov-mood-note { margin-top: 0.55rem; }
+.mood-detail-form { margin-top: 0.85rem; }
+.mood-details {
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  padding: 0.25rem 0.85rem;
+}
+.mood-details-summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-brand);
+  list-style: none;
+}
+.mood-details-summary::-webkit-details-marker { display: none; }
+.mood-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.5rem 0 0.85rem;
+}
+
+/* Wrapped recap modal */
+.wrapped-modal { display: flex; flex-direction: column; gap: 0.75rem; }
+.wrapped-note { text-align: center; }
+.wrapped-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.5rem;
+  background: var(--color-surface-soft);
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+}
+#wrapped-canvas {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+}
+.wrapped-actions { justify-content: center; margin-top: 0.5rem; }
+
+@media (max-width: 420px) {
+  .mood-tap-grid { gap: 0.25rem; }
+  .mood-tap-label { font-size: 0.6rem; }
+  .mood-tap-btn { min-height: 62px; padding: 0.35rem 0.1rem; }
+  .mood-emoji { font-size: 1.35rem; }
+  .habit-streak-row .btn-sm { min-height: 44px; }
+}
