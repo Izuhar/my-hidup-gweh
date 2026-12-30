@@ -264,6 +264,7 @@
   }
 
   views.settings = { init: function () {}, render: render };
+
   MH.openBugModal = function () {
     MH.openModal({
       title: 'Report a Bug',
@@ -330,3 +331,5 @@
       }
     });
   };
+
+})();
