@@ -241,7 +241,7 @@
             });
             MH.closeModal();
             MH.save();
-            MH.toast('Oke, tugas udah gweh catat.', 'success');
+            MH.toast('Tugas berhasil dicatat.', 'success');
           } else if (type === 'expense' || type === 'income') {
             const amount = MH.parseAmount(body.querySelector('#qa-amount').value);
             if (!amount || amount <= 0) { err.hidden = false; return; }
@@ -253,7 +253,7 @@
             });
             MH.closeModal();
             MH.save();
-            MH.toast(type === 'income' ? 'Sip, pemasukan udah kesimpen.' : 'Sip, pengeluaran udah kesimpen.', 'success');
+            MH.toast(type === 'income' ? 'Pemasukan berhasil disimpan.' : 'Pengeluaran berhasil disimpan.', 'success');
           } else if (type === 'habit') {
             const name = body.querySelector('#qa-habit-name').value.trim();
             if (!name) { err.hidden = false; return; }
@@ -265,7 +265,7 @@
             });
             MH.closeModal();
             MH.save();
-            MH.toast('Oke, habit udah gweh tambahin.', 'success');
+            MH.toast('Habit berhasil ditambahkan.', 'success');
           } else if (type === 'goal') {
             const title = body.querySelector('#qa-goal-title').value.trim();
             if (!title) { err.hidden = false; return; }
@@ -277,7 +277,7 @@
             });
             MH.closeModal();
             MH.save();
-            MH.toast('Oke, target udah gweh tambahin.', 'success');
+            MH.toast('Target berhasil ditambahkan.', 'success');
           }
         });
       }

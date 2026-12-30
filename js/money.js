@@ -276,10 +276,10 @@
           if (isEdit) {
             const target = MH.state.transactions.find(function (x) { return x.id === existing.id; });
             if (target) Object.assign(target, data);
-            MH.toast('Sip, transaksi udah diperbarui.', 'success');
+            MH.toast('Transaksi telah diperbarui.', 'success');
           } else {
             MH.state.transactions.unshift(Object.assign({ id: MH.uid('tx'), createdAt: new Date().toISOString() }, data));
-            MH.toast('Oke, transaksi udah gweh catat.', 'success');
+            MH.toast('Transaksi berhasil dicatat.', 'success');
           }
           ui.month = MH.monthKey(data.date);
           MH.save();
