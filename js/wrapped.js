@@ -143,15 +143,43 @@
     roundRect(ctx, 72, 92, W - 144, 300, 36);
     ctx.fill();
 
-    // Brand mark
+    // Brand mark (garis mhg dari logo.svg + titik hangat)
+    const markX = 118;
+    const markY = 138;
+    const markS = 76;
+    const markScale = markS / 64;
+    ctx.save();
     ctx.fillStyle = brand;
-    roundRect(ctx, 118, 138, 76, 76, 22);
+    roundRect(ctx, markX, markY, markS, markS, 22);
     ctx.fill();
-    ctx.fillStyle = isDark ? '#0F1A17' : '#FFFFFF';
-    ctx.font = '700 32px ' + fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('mh', 156, 177);
+    ctx.translate(markX, markY);
+    ctx.scale(markScale, markScale);
+    ctx.translate(32, 32);
+    ctx.scale(0.88, 0.88);
+    ctx.translate(-34.5, -36.5);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = isDark ? '#0F1A17' : '#F7F6F1';
+    ctx.beginPath();
+    ctx.moveTo(8, 46); ctx.lineTo(8, 34); ctx.arc(13.5, 34, 5.5, Math.PI, 0); ctx.lineTo(19, 46);
+    ctx.moveTo(19, 34); ctx.arc(24.5, 34, 5.5, Math.PI, 0); ctx.lineTo(30, 46);
+    ctx.moveTo(30, 17); ctx.lineTo(30, 46);
+    ctx.moveTo(30, 34); ctx.arc(35.5, 34, 5.5, Math.PI, 0); ctx.lineTo(41, 46);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(55, 34.5, 6, Math.PI, 0, true);
+    ctx.lineTo(55, 40);
+    ctx.arc(55, 40, 6, 0, Math.PI, false);
+    ctx.moveTo(61, 34.5);
+    ctx.lineTo(61, 50);
+    ctx.arc(55, 50, 6, 0, 0.82, false);
+    ctx.stroke();
+    ctx.fillStyle = '#F4E9BD';
+    ctx.beginPath();
+    ctx.arc(13.5, 19.5, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
     // Title
     ctx.textAlign = 'left';

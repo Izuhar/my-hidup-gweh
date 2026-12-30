@@ -152,8 +152,9 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; opacity:
   display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
   background: var(--color-brand); color: var(--color-on-brand);
-  font-weight: 700; font-size: 0.95rem; letter-spacing: -0.02em;
+  overflow: hidden;
 }
+.brand-logo { display: block; width: 100%; height: 100%; }
 .brand-text { font-weight: 700; font-size: 1.02rem; line-height: 1.15; }
 .brand-soft { display: block; font-weight: 500; color: var(--color-muted); font-size: 0.82rem; }
 .side-nav { display: flex; flex-direction: column; gap: 0.15rem; }
@@ -189,7 +190,7 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; opacity:
   color: var(--color-ink); min-width: 0; overflow: hidden; white-space: nowrap;
 }
 .mobile-brand strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mobile-brand .brand-mark { width: 34px; height: 34px; border-radius: 10px; font-size: 0.85rem; }
+.mobile-brand .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
 .mobile-brand strong { font-size: 0.95rem; }
 .topbar-context { display: none; font-weight: 600; color: var(--color-muted); font-size: 0.9rem; }
 .topbar-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
