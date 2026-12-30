@@ -166,7 +166,7 @@
     const total = new Date(year, month + 1, 0).getDate();
     const offset = (first.getDay() - MH.weekStartDay() + 7) % 7;
     const today = MH.today();
-    const tasks = MH.state.tasks.filter(function (t) { return !t.deletedAt && t.dueDate && t.dueDate.slice(0, 7) === key && t.status !== 'archived'; });
+    let tasks = MH.state.tasks.filter(function (t) { return !t.deletedAt && t.dueDate && t.dueDate.slice(0, 7) === key && t.status !== 'archived'; });
     if (ui.search) {
       const q = ui.search.trim().toLowerCase();
       const ids = {};
@@ -270,7 +270,7 @@
   function openTaskModal(existing, presetDate) {
     const t = existing || {
       id: '', title: '', description: '', category: 'Pribadi', priority: 'medium', status: 'todo',
-      dueDate: presetDate || '', reminderAt: '', recurrence: 'none', goalId: '', notes: '', subtasks: []
+      dueDate: presetDate || '', reminderAt: '', recurrence: 'none', recurrenceParent: '', recurrenceDay: 0, goalId: '', notes: '', subtasks: []
     };
     const goals = MH.state.goals.filter(function (g) { return g.status === 'active'; });
     const isEdit = Boolean(existing);
@@ -338,15 +338,31 @@
           syncSubtasks();
           const cleanSubs = subtasks.filter(function (s) { return s.title; });
           const status = form.status.value;
+          const dueVal = form.dueDate.value;
+          const recur = form.recurrence.value;
+          const prev = isEdit ? MH.state.tasks.find(function (x) { return x.id === existing.id; }) : null;
+          const wasDoneBefore = prev ? prev.status === 'done' : false;
+          let recurrenceDay = 0;
+          if (recur !== 'none') {
+            const prevAnchor = prev && Number(prev.recurrenceDay) >= 1 && Number(prev.recurrenceDay) <= 31 ? Number(prev.recurrenceDay) : 0;
+            if (recur === 'monthly' && prev && prev.recurrence === 'monthly' && prev.dueDate === dueVal && prevAnchor) {
+              recurrenceDay = prevAnchor;
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(dueVal)) {
+              recurrenceDay = MH.parseDate(dueVal).getDate();
+            } else if (recur === 'monthly' && prev && prev.recurrence === 'monthly' && prevAnchor) {
+              recurrenceDay = prevAnchor;
+            }
+          }
           const data = {
             title: title,
             description: form.description.value.trim(),
             category: form.category.value,
             priority: form.priority.value,
             status: status,
-            dueDate: form.dueDate.value,
+            dueDate: dueVal,
             reminderAt: form.reminderAt.value,
-            recurrence: form.recurrence.value,
+            recurrence: recur,
+            recurrenceDay: recurrenceDay,
             goalId: form.goalId.value,
             notes: form.notes.value.trim(),
             subtasks: cleanSubs
@@ -359,50 +375,20 @@
               Object.assign(target, data, { updatedAt: now });
               if (status === 'done' && !wasDone) target.completedAt = now;
               if (status !== 'done') target.completedAt = null;
+              if (status === 'done') MH.maybeCompleteRecurring(target, wasDone);
             }
             MH.toast('Tugas diperbarui.', 'success');
           } else {
-            const task = Object.assign({ id: MH.uid('task'), createdAt: now, updatedAt: now, completedAt: status === 'done' ? now : null, deletedAt: null }, data);
+            const task = Object.assign({ id: MH.uid('task'), createdAt: now, updatedAt: now, completedAt: status === 'done' ? now : null, deletedAt: null, recurrenceParent: '' }, data);
             MH.state.tasks.unshift(task);
             MH.toast('Tugas ditambahkan.', 'success');
           }
           MH.save();
           MH.closeModal();
-          if (isEdit && existing) maybeCompleteRecurring(MH.state.tasks.find(function (x) { return x.id === existing.id; }), false);
           syncLinkedGoal();
         });
       }
     });
-  }
-
-  function maybeCompleteRecurring(task, wasDone) {
-    if (!task || !task.recurrence || task.recurrence === 'none') return;
-    if (wasDone || task.status !== 'done') return;
-    let nextDate = task.dueDate || MH.today();
-    if (task.recurrence === 'daily') nextDate = MH.addDays(nextDate, 1);
-    else if (task.recurrence === 'weekly') nextDate = MH.addDays(nextDate, 7);
-    else if (task.recurrence === 'monthly') {
-      const d = MH.parseDate(nextDate);
-      d.setMonth(d.getMonth() + 1);
-      nextDate = MH.dateStr(d);
-    }
-    const exists = MH.state.tasks.some(function (x) { return x.recurrenceParent === task.id && !x.deletedAt; });
-    if (exists) return;
-    const now = new Date().toISOString();
-    const copy = Object.assign({}, task, {
-      id: MH.uid('task'),
-      status: 'todo',
-      dueDate: nextDate,
-      reminderAt: '',
-      subtasks: task.subtasks.map(function (s) { return { id: MH.uid('sub'), title: s.title, done: false }; }),
-      createdAt: now,
-      updatedAt: now,
-      completedAt: null,
-      deletedAt: null,
-      recurrenceParent: task.id
-    });
-    MH.state.tasks.push(copy);
-    MH.toast('Tugas berulang berikutnya dijadwalkan ' + MH.formatDate(nextDate, 'short') + '.', 'success');
   }
 
   function syncLinkedGoal() {
@@ -416,7 +402,7 @@
     t.status = checked ? 'done' : 'todo';
     t.completedAt = checked ? new Date().toISOString() : null;
     t.updatedAt = new Date().toISOString();
-    if (checked) maybeCompleteRecurring(t, wasDone);
+    if (checked) MH.maybeCompleteRecurring(t, wasDone);
     MH.save();
   }
 
@@ -452,7 +438,8 @@
       title: t.title,
       html: html,
       onMount: function (body) {
-        body.addEventListener('change', function (e) {
+        const root = body.querySelector('.detail');
+        root.addEventListener('change', function (e) {
           const cb = e.target.closest('[data-detail-sub]');
           if (!cb) return;
           const subId = cb.getAttribute('data-detail-sub');
@@ -464,11 +451,11 @@
             openDetail(t.id);
           }
         });
-        body.querySelector('[data-detail-edit]').addEventListener('click', function () {
+        root.querySelector('[data-detail-edit]').addEventListener('click', function () {
           MH.closeModal();
           openTaskModal(t);
         });
-        body.querySelector('[data-detail-status]').addEventListener('click', function (e) {
+        root.querySelector('[data-detail-status]').addEventListener('click', function (e) {
           const next = e.currentTarget.getAttribute('data-detail-status') === 'done';
           toggleDone(t.id, next);
           MH.closeModal();
@@ -571,7 +558,7 @@
         t.status = sel.value;
         t.completedAt = sel.value === 'done' ? new Date().toISOString() : null;
         t.updatedAt = new Date().toISOString();
-        if (sel.value === 'done') maybeCompleteRecurring(t, wasDone);
+        if (sel.value === 'done') MH.maybeCompleteRecurring(t, wasDone);
         MH.save();
         return;
       }

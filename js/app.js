@@ -151,7 +151,7 @@
           '</div>' +
         '</div>' +
         '<div data-qa-group="expense income" hidden>' +
-          '<div class="field"><label class="label" for="qa-amount">Nominal (Rp)</label><input class="input" id="qa-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="25000"></div>' +
+          '<div class="field"><label class="label" for="qa-amount">Nominal (Rp)</label><input class="input" id="qa-amount" type="text" inputmode="numeric" maxlength="15" placeholder="25000"></div>' +
           '<div class="form-grid">' +
             '<div class="field"><label class="label" for="qa-date">Tanggal</label><input class="input" id="qa-date" type="date" value="' + MH.today() + '"></div>' +
             '<div class="field"><label class="label" for="qa-note">Catatan</label><input class="input" id="qa-note" type="text" maxlength="80" placeholder="Contoh: Kopi pagi"></div>' +
@@ -208,14 +208,14 @@
             MH.state.tasks.unshift({
               id: MH.uid('task'), title: title, description: '', category: 'Pribadi',
               priority: body.querySelector('#qa-prio').value, status: 'todo',
-              dueDate: body.querySelector('#qa-due').value, reminderAt: '', recurrence: 'none', goalId: '',
+              dueDate: body.querySelector('#qa-due').value, reminderAt: '', recurrence: 'none', recurrenceParent: '', recurrenceDay: 0, goalId: '',
               notes: '', subtasks: [], createdAt: now, updatedAt: now, completedAt: null, deletedAt: null
             });
             MH.closeModal();
             MH.save();
             MH.toast('Tugas ditambahkan.', 'success');
           } else if (type === 'expense' || type === 'income') {
-            const amount = Number(body.querySelector('#qa-amount').value);
+            const amount = MH.parseAmount(body.querySelector('#qa-amount').value);
             if (!amount || amount <= 0) { err.hidden = false; return; }
             MH.state.transactions.unshift({
               id: MH.uid('tx'), type: type, amount: Math.round(amount),

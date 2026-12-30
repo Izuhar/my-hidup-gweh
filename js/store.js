@@ -82,6 +82,16 @@
     d.setDate(d.getDate() + n);
     return MH.dateStr(d);
   };
+  MH.addMonths = function (s, months, anchorDay) {
+    const base = MH.parseDate(s || MH.today());
+    const mIdx = base.getMonth() + months;
+    const year = base.getFullYear() + Math.floor(mIdx / 12);
+    const month = ((mIdx % 12) + 12) % 12;
+    const days = new Date(year, month + 1, 0).getDate();
+    const pref = Number(anchorDay);
+    const rawDay = pref >= 1 && pref <= 31 ? pref : base.getDate();
+    return year + '-' + pad(month + 1) + '-' + pad(Math.min(rawDay, days));
+  };
   MH.nowTime = function () {
     const d = new Date();
     return pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -157,6 +167,18 @@
     if (!total || total <= 0) return 0;
     return MH.clamp(Math.round((part / total) * 100), 0, 100);
   };
+  MH.parseAmount = function (value) {
+    const digits = String(value == null ? '' : value).replace(/\D/g, '');
+    if (!digits) return 0;
+    const n = parseInt(digits, 10);
+    return isFinite(n) ? n : 0;
+  };
+  MH.formatAmountInput = function (n) {
+    if (n == null || n === '') return '';
+    const num = Number(n);
+    if (!isFinite(num)) return '';
+    return num.toLocaleString('id-ID');
+  };
 
   /* ---------- Default state ---------- */
   function defaultState() {
@@ -207,6 +229,10 @@
       dueDate: t.dueDate || '',
       reminderAt: t.reminderAt || '',
       recurrence: t.recurrence || 'none',
+      recurrenceParent: t.recurrenceParent || '',
+      recurrenceDay: (Number(t.recurrenceDay) >= 1 && Number(t.recurrenceDay) <= 31)
+        ? Number(t.recurrenceDay)
+        : (/^\d{4}-\d{2}-\d{2}$/.test(String(t.dueDate || '')) ? MH.parseDate(t.dueDate).getDate() : 0),
       goalId: t.goalId || '',
       notes: String(t.notes || ''),
       subtasks: Array.isArray(t.subtasks) ? t.subtasks.map(function (s) {
@@ -427,6 +453,38 @@
     return MH.state.habitLogs.filter(function (l) {
       return l.habitId === habitId && l.date >= fromDate && l.date <= toDate;
     }).length;
+  };
+  MH.maybeCompleteRecurring = function (task, wasDone) {
+    if (!task || !task.recurrence || task.recurrence === 'none') return false;
+    if (wasDone || task.status !== 'done') return false;
+    const base = task.dueDate || MH.today();
+    const validDue = /^\d{4}-\d{2}-\d{2}$/.test(String(task.dueDate || ''));
+    const anchor = (Number(task.recurrenceDay) >= 1 && Number(task.recurrenceDay) <= 31)
+      ? Number(task.recurrenceDay)
+      : (validDue ? MH.parseDate(task.dueDate).getDate() : MH.parseDate(base).getDate());
+    let nextDate = base;
+    if (task.recurrence === 'daily') nextDate = MH.addDays(base, 1);
+    else if (task.recurrence === 'weekly') nextDate = MH.addDays(base, 7);
+    else if (task.recurrence === 'monthly') nextDate = MH.addMonths(base, 1, anchor);
+    const exists = MH.state.tasks.some(function (x) { return x.recurrenceParent === task.id && !x.deletedAt; });
+    if (exists) return false;
+    const now = new Date().toISOString();
+    const copy = Object.assign({}, task, {
+      id: MH.uid('task'),
+      status: 'todo',
+      dueDate: nextDate,
+      reminderAt: '',
+      subtasks: (task.subtasks || []).map(function (s) { return { id: MH.uid('sub'), title: s.title, done: false }; }),
+      createdAt: now,
+      updatedAt: now,
+      completedAt: null,
+      deletedAt: null,
+      recurrenceParent: task.id,
+      recurrenceDay: task.recurrence === 'monthly' ? anchor : MH.parseDate(nextDate).getDate()
+    });
+    MH.state.tasks.push(copy);
+    MH.toast('Tugas berulang berikutnya dijadwalkan ' + MH.formatDate(nextDate, 'short') + '.', 'success');
+    return true;
   };
   MH.monthTransactions = function (monthKey) {
     return MH.state.transactions.filter(function (t) { return MH.monthKey(t.date) === monthKey; });

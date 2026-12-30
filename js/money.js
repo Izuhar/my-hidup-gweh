@@ -218,7 +218,7 @@
           '<label class="seg-radio"><input type="radio" name="type" value="expense"' + (t.type === 'expense' ? ' checked' : '') + '><span>Pengeluaran</span></label>' +
           '<label class="seg-radio"><input type="radio" name="type" value="income"' + (t.type === 'income' ? ' checked' : '') + '><span>Pemasukan</span></label>' +
         '</div></fieldset>' +
-        '<div class="field"><label class="label" for="tx-amount">Nominal (Rp)</label><input class="input" id="tx-amount" name="amount" type="number" min="1" step="1" inputmode="numeric" required value="' + esc(t.amount) + '" placeholder="25000" autofocus><p class="field-error" id="tx-amount-err" hidden>Nominal harus angka lebih dari 0.</p></div>' +
+        '<div class="field"><label class="label" for="tx-amount">Nominal (Rp)</label><input class="input" id="tx-amount" name="amount" type="text" inputmode="numeric" maxlength="15" required value="' + esc(t.amount === '' || t.amount == null ? '' : MH.formatAmountInput(t.amount)) + '" placeholder="25000" autofocus><p class="field-error" id="tx-amount-err" hidden>Nominal harus angka lebih dari 0.</p></div>' +
         '<div class="form-grid">' +
           '<div class="field"><label class="label" for="tx-cat">Kategori</label><select class="input" id="tx-cat" name="category"></select></div>' +
           '<div class="field"><label class="label" for="tx-date">Tanggal</label><input class="input" id="tx-date" name="date" type="date" required value="' + esc(t.date) + '"></div>' +
@@ -250,9 +250,9 @@
         body.querySelector('#tx-form').addEventListener('submit', function (e) {
           e.preventDefault();
           const form = e.target;
-          const amount = Number(form.amount.value);
+          const amount = MH.parseAmount(form.amount.value);
           const err = body.querySelector('#tx-amount-err');
-          if (!form.amount.value || isNaN(amount) || amount <= 0) {
+          if (!amount || amount <= 0) {
             err.hidden = false;
             form.amount.focus();
             return;
@@ -296,11 +296,11 @@
     const html =
       '<form id="budget-form" class="form" novalidate>' +
         '<p class="modal-text">Atur batas pengeluaran untuk ' + esc(MH.monthLabel(month)) + '. Kosongkan kolom bila tidak ingin memakai batas.</p>' +
-        '<div class="field"><label class="label" for="bd-all">Anggaran total bulanan (Rp)</label><input class="input" id="bd-all" type="number" min="0" step="1000" inputmode="numeric" value="' + (overall != null ? overall : '') + '" placeholder="Contoh: 1500000"></div>' +
+        '<div class="field"><label class="label" for="bd-all">Anggaran total bulanan (Rp)</label><input class="input" id="bd-all" type="text" inputmode="numeric" maxlength="15" value="' + (overall != null ? esc(MH.formatAmountInput(overall)) : '') + '" placeholder="Contoh: 1500000"></div>' +
         '<div class="field"><span class="label">Anggaran per kategori (opsional)</span><div class="budget-grid">' +
           cats.map(function (c, i) {
             const val = MH.budgetFor(month, c);
-            return '<div class="budget-row"><label class="label-sm" for="bd-cat-' + i + '">' + esc(c) + '</label><input class="input input-sm" id="bd-cat-' + i + '" type="number" min="0" step="1000" inputmode="numeric" data-budget-cat="' + esc(c) + '" value="' + (val != null ? val : '') + '" placeholder="0"></div>';
+            return '<div class="budget-row"><label class="label-sm" for="bd-cat-' + i + '">' + esc(c) + '</label><input class="input input-sm" id="bd-cat-' + i + '" type="text" inputmode="numeric" maxlength="15" data-budget-cat="' + esc(c) + '" value="' + (val != null ? esc(MH.formatAmountInput(val)) : '') + '" placeholder="0"></div>';
           }).join('') +
         '</div></div>' +
         '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal>Batal</button><button type="submit" class="btn btn-primary">Simpan anggaran</button></div>' +
@@ -312,12 +312,12 @@
       onMount: function (body) {
         body.querySelector('#budget-form').addEventListener('submit', function (e) {
           e.preventDefault();
-          const allVal = body.querySelector('#bd-all').value;
+          const allVal = MH.parseAmount(body.querySelector('#bd-all').value);
           MH.state.budgets = MH.state.budgets.filter(function (b) { return !(b.month === month); });
-          if (allVal && Number(allVal) > 0) MH.state.budgets.push({ id: MH.uid('bud'), month: month, category: 'Semua', amount: Math.round(Number(allVal)) });
+          if (allVal > 0) MH.state.budgets.push({ id: MH.uid('bud'), month: month, category: 'Semua', amount: Math.round(allVal) });
           body.querySelectorAll('[data-budget-cat]').forEach(function (inp) {
-            const v = Number(inp.value);
-            if (inp.value && v > 0) MH.state.budgets.push({ id: MH.uid('bud'), month: month, category: inp.getAttribute('data-budget-cat'), amount: Math.round(v) });
+            const v = MH.parseAmount(inp.value);
+            if (v > 0) MH.state.budgets.push({ id: MH.uid('bud'), month: month, category: inp.getAttribute('data-budget-cat'), amount: Math.round(v) });
           });
           MH.save();
           MH.closeModal();
@@ -334,7 +334,7 @@
       }).join('');
     }
     const html =
-      '<div class="form">' +
+      '<div class="form" id="cat-modal">' +
         '<p class="modal-text">Kategori dipakai saat mencatat transaksi. Menghapus kategori tidak menghapus transaksi lama.</p>' +
         '<div class="two-col">' +
           '<div><h3 class="sub-title">Pengeluaran</h3><ul class="cat-manage" id="cat-expense">' + listHtml('expense') + '</ul>' +
@@ -353,7 +353,8 @@
           body.querySelector('#cat-expense').innerHTML = listHtml('expense');
           body.querySelector('#cat-income').innerHTML = listHtml('income');
         }
-        body.addEventListener('click', function (e) {
+        const root = body.querySelector('#cat-modal');
+        root.addEventListener('click', function (e) {
           const del = e.target.closest('[data-del-cat]');
           if (!del) return;
           const type = del.getAttribute('data-del-cat');
@@ -393,8 +394,8 @@
       '<form id="saving-form" class="form" novalidate>' +
         '<div class="field"><label class="label" for="sg-title">Nama target tabungan</label><input class="input" id="sg-title" type="text" maxlength="80" required value="' + esc(g.title) + '" placeholder="Contoh: Dana darurat" autofocus></div>' +
         '<div class="form-grid">' +
-          '<div class="field"><label class="label" for="sg-target">Target dana (Rp)</label><input class="input" id="sg-target" type="number" min="1" step="1" inputmode="numeric" required value="' + esc(g.targetAmount) + '" placeholder="1000000"></div>' +
-          '<div class="field"><label class="label" for="sg-saved">Sudah terkumpul (Rp)</label><input class="input" id="sg-saved" type="number" min="0" step="1" inputmode="numeric" value="' + esc(g.savedAmount) + '" placeholder="0"></div>' +
+          '<div class="field"><label class="label" for="sg-target">Target dana (Rp)</label><input class="input" id="sg-target" type="text" inputmode="numeric" maxlength="15" required value="' + esc(g.targetAmount === '' || g.targetAmount == null ? '' : MH.formatAmountInput(g.targetAmount)) + '" placeholder="1000000"></div>' +
+          '<div class="field"><label class="label" for="sg-saved">Sudah terkumpul (Rp)</label><input class="input" id="sg-saved" type="text" inputmode="numeric" maxlength="15" value="' + esc(g.savedAmount === '' || g.savedAmount == null ? '' : MH.formatAmountInput(g.savedAmount)) + '" placeholder="0"></div>' +
           '<div class="field"><label class="label" for="sg-date">Target tanggal (opsional)</label><input class="input" id="sg-date" type="date" value="' + esc(g.targetDate) + '"></div>' +
           '<div class="field"><label class="label" for="sg-goal">Hubungkan ke target</label><select class="input" id="sg-goal">' + opts([{ value: '', label: 'Tidak ditautkan' }].concat(goals.map(function (x) { return { value: x.id, label: x.title }; })), g.goalId) + '</select></div>' +
         '</div>' +
@@ -408,7 +409,7 @@
         body.querySelector('#saving-form').addEventListener('submit', function (e) {
           e.preventDefault();
           const title = body.querySelector('#sg-title').value.trim();
-          const target = Number(body.querySelector('#sg-target').value);
+          const target = MH.parseAmount(body.querySelector('#sg-target').value);
           if (!title || !target || target <= 0) {
             body.querySelector('#sg-err').hidden = false;
             return;
@@ -416,7 +417,7 @@
           const data = {
             title: title,
             targetAmount: Math.round(target),
-            savedAmount: Math.max(0, Math.round(Number(body.querySelector('#sg-saved').value) || 0)),
+            savedAmount: Math.max(0, Math.round(MH.parseAmount(body.querySelector('#sg-saved').value))),
             targetDate: body.querySelector('#sg-date').value,
             goalId: body.querySelector('#sg-goal').value
           };
@@ -441,7 +442,7 @@
     const html =
       '<form id="fund-form" class="form" novalidate>' +
         '<p class="modal-text">Terkumpul sekarang ' + MH.rupiah(g.savedAmount) + ' dari ' + MH.rupiah(g.targetAmount) + '.</p>' +
-        '<div class="field"><label class="label" for="fund-amount">Tambah dana (Rp)</label><input class="input" id="fund-amount" type="number" min="1" step="1" inputmode="numeric" required autofocus placeholder="100000"></div>' +
+        '<div class="field"><label class="label" for="fund-amount">Tambah dana (Rp)</label><input class="input" id="fund-amount" type="text" inputmode="numeric" maxlength="15" required autofocus placeholder="100000"><p class="field-error" id="fund-err" hidden>Nominal harus angka lebih dari 0.</p></div>' +
         '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal>Batal</button><button type="submit" class="btn btn-primary">Simpan dana</button></div>' +
       '</form>';
     MH.openModal({
@@ -450,8 +451,14 @@
       onMount: function (body) {
         body.querySelector('#fund-form').addEventListener('submit', function (e) {
           e.preventDefault();
-          const v = Number(body.querySelector('#fund-amount').value);
-          if (!v || v <= 0) return;
+          const fundInput = body.querySelector('#fund-amount');
+          const fundErr = body.querySelector('#fund-err');
+          const v = MH.parseAmount(fundInput.value);
+          if (!v || v <= 0) {
+            fundErr.hidden = false;
+            fundInput.focus();
+            return;
+          }
           g.savedAmount += Math.round(v);
           MH.save();
           MH.closeModal();
