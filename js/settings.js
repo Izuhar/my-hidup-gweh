@@ -108,6 +108,10 @@
             '<input type="file" id="set-import-file" accept="application/json,.json" class="sr-only">' +
             '<button type="button" class="btn btn-danger" id="set-reset">' + MH.icon('trash', 16) + ' Hapus semua data</button>' +
           '</div>' +
+          '<div class="btn-row" style="margin-top:0.75rem">' +
+            '<button type="button" class="btn btn-secondary" id="set-bug">' + MH.icon('bug', 16) + ' Report a Bug</button>' +
+            '<button type="button" class="btn btn-secondary" id="set-feedback">' + MH.icon('message', 16) + ' Give Feedback</button>' +
+          '</div>' +
           '<div class="info-box"><p><strong>Privasi:</strong> data tersimpan di penyimpanan lokal browser (localStorage) dan tidak dikirim ke server mana pun. Semua fitur berjalan di perangkat ini.</p></div>' +
         '</section>' +
 
@@ -247,7 +251,82 @@
         }
       });
     });
+
+    const bugBtn = container.querySelector('#set-bug');
+    if (bugBtn) bugBtn.addEventListener('click', function () {
+      MH.openBugModal();
+    });
+
+    const feedbackBtn = container.querySelector('#set-feedback');
+    if (feedbackBtn) feedbackBtn.addEventListener('click', function () {
+      MH.openFeedbackModal();
+    });
   }
 
   views.settings = { init: function () {}, render: render };
-})();
+  MH.openBugModal = function () {
+    MH.openModal({
+      title: 'Report a Bug',
+      html:
+        '<form id="bug-form" class="inline-add" novalidate>' +
+          '<div class="field"><label class="label" for="bug-title">Judul Kendala / Bug</label><input type="text" class="input" id="bug-title" placeholder="Contoh: Tombol simpan tidak merespons" required /></div>' +
+          '<div class="field"><label class="label" for="bug-desc">Detail Bug & Cara Reproduksi</label><textarea class="input" id="bug-desc" rows="4" placeholder="Jelaskan apa yang terjadi dan langkah-langkahnya..." required></textarea></div>' +
+          '<div class="modal-actions">' +
+            '<button type="button" class="btn btn-ghost" data-close-modal>Batal</button>' +
+            '<button type="submit" class="btn btn-primary">Kirim Laporan</button>' +
+          '</div>' +
+        '</form>',
+      onMount: function (body) {
+        body.querySelector('#bug-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const title = body.querySelector('#bug-title').value.trim();
+          const desc = body.querySelector('#bug-desc').value.trim();
+          if (!title || !desc) {
+            MH.toast('Mohon isi judul dan detail bug.', 'warning');
+            return;
+          }
+          const subject = encodeURIComponent('[Bug Report] ' + title);
+          const bodyText = encodeURIComponent('Halo Admin,\n\nSaya ingin melaporkan bug berikut:\n\n' + desc + '\n\n---\nUser Agent: ' + navigator.userAgent);
+          window.location.href = 'mailto:mizhharudin@gmail.com?subject=' + subject + '&body=' + bodyText;
+          MH.closeModal();
+          MH.toast('Membuka email untuk mengirim laporan bug.', 'success');
+        });
+      }
+    });
+  };
+
+  MH.openFeedbackModal = function () {
+    MH.openModal({
+      title: 'Give Feedback',
+      html:
+        '<form id="feedback-form" class="inline-add" novalidate>' +
+          '<div class="field"><label class="label" for="fb-rating">Rating Pengalaman</label><select class="input" id="fb-rating">' +
+            '<option value="Sangat Puas">⭐ 5 - Sangat Puas</option>' +
+            '<option value="Puas">⭐ 4 - Puas</option>' +
+            '<option value="Cukup">⭐ 3 - Cukup</option>' +
+            '<option value="Kurang">⭐ 2 - Kurang</option>' +
+          '</select></div>' +
+          '<div class="field"><label class="label" for="fb-msg">Pesan / Saran Feedback</label><textarea class="input" id="fb-msg" rows="4" placeholder="Bagikan saran atau masukanmu untuk my hidup gweh..." required></textarea></div>' +
+          '<div class="modal-actions">' +
+            '<button type="button" class="btn btn-ghost" data-close-modal>Batal</button>' +
+            '<button type="submit" class="btn btn-primary">Kirim Feedback</button>' +
+          '</div>' +
+        '</form>',
+      onMount: function (body) {
+        body.querySelector('#feedback-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const rating = body.querySelector('#fb-rating').value;
+          const msg = body.querySelector('#fb-msg').value.trim();
+          if (!msg) {
+            MH.toast('Mohon tuliskan pesan feedbackmu.', 'warning');
+            return;
+          }
+          const subject = encodeURIComponent('[Feedback] Rating: ' + rating);
+          const bodyText = encodeURIComponent('Halo Admin,\n\nBerikut adalah feedback saya:\n\nRating: ' + rating + '\n\nPesan:\n' + msg);
+          window.location.href = 'mailto:mizhharudin@gmail.com?subject=' + subject + '&body=' + bodyText;
+          MH.closeModal();
+          MH.toast('Membuka email untuk mengirim feedback.', 'success');
+        });
+      }
+    });
+  };
