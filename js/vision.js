@@ -28,7 +28,7 @@
   function pushUndo(boardId) {
     const board = getBoard(boardId);
     if (!board) return;
-    _undoStack.push(JSON.stringify(board.items));
+    _undoStack.push(JSON.stringify({ items: board.items, wordOfYear: board.wordOfYear, motto: board.motto, categories: board.categories }));
     if (_undoStack.length > 30) _undoStack.shift();
   }
 
@@ -261,7 +261,8 @@
             '<button class="btn btn-sm vb-tool-btn" id="vbt-image">🖼 Tambah foto</button>' +
             '<button class="btn btn-sm vb-tool-btn" id="vbt-sticker">✨ Tambah stiker</button>' +
             '<button class="btn btn-sm vb-tool-btn" id="vbt-category">🏷 Tambah kategori</button>' +
-            '<button class="btn btn-sm btn-primary vb-tool-btn" id="vbt-auto-arrange">Susun Otomatis</button>' +
+            '<button class="btn btn-sm btn-primary vb-tool-btn" id="vbt-generate">Buat Isi Board</button>' +
+            '<button class="btn btn-sm vb-tool-btn" id="vbt-auto-arrange">Susun Otomatis</button>' +
             '<button class="btn btn-sm vb-tool-btn" id="vbt-undo" title="Urungkan perubahan">Urungkan</button>' +
             '<input type="file" id="vbt-image-input" accept="image/*" style="display:none">' +
           '</div>' +
@@ -292,6 +293,7 @@
     document.getElementById('vbt-quote').addEventListener('click', function () { addItem(boardId, 'quote', '"Tuliskan kutipan inspirasimu di sini."'); });
     document.getElementById('vbt-sticker').addEventListener('click', function () { showStickerPicker(boardId); });
     document.getElementById('vbt-category').addEventListener('click', function () { showCategoryTagPicker(boardId); });
+    document.getElementById('vbt-generate').addEventListener('click', function () { showAutoGenerateModal(boardId); });
     document.getElementById('vbt-auto-arrange').addEventListener('click', function () { autoArrangeItems(boardId); });
     document.getElementById('vbt-undo').addEventListener('click', function () { undoLastAction(boardId); });
     document.getElementById('vbt-image').addEventListener('click', function () {
@@ -739,22 +741,72 @@
     });
   }
 
-  function autoArrangeItems(boardId) {
+  function showAutoGenerateModal(boardId) {
     const board = getBoard(boardId);
-    if (!board || !board.items.length) {
-      MH.toast && MH.toast('Tambahkan teks atau foto dulu, baru bisa disusun otomatis.');
-      return;
-    }
-    pushUndo(boardId);
-    const items = board.items;
+    if (!board || !MH.visionGenerator) return;
+    const activeGoals = (MH.state.goals || []).filter(function (g) { return !g.deletedAt && g.status !== 'done' && g.status !== 'archived'; });
+    const hasItems = board.items.length > 0;
+    MH.openModal({
+      title: 'Buat Isi Board Otomatis',
+      html: '<form id="vb-generate-form" class="vb-form vb-generate-form">' +
+        '<p class="vb-generate-intro">Pilih satu sumber. Gweh akan membuat draft kata tahun, motto, kategori, teks target, stiker, dan susunan papan. Semua diproses di perangkat ini.</p>' +
+        '<fieldset class="vb-source-options"><legend>Sumber isi board</legend>' +
+          '<label class="vb-source-option"><input type="radio" name="vb-gen-source" value="description" checked><span><strong>Dari deskripsi visiku</strong><small>Tulis gambaran tahun atau target yang kamu mau.</small></span></label>' +
+          '<label class="vb-source-option"><input type="radio" name="vb-gen-source" value="goals" ' + (!activeGoals.length ? 'disabled' : '') + '><span><strong>Dari Target Gweh</strong><small>' + (activeGoals.length ? activeGoals.length + ' target aktif akan dipakai.' : 'Belum ada target aktif. Tambahkan di Target Gweh dulu.') + '</small></span></label>' +
+        '</fieldset>' +
+        '<div class="vb-gen-description" id="vb-gen-description-wrap">' +
+          '<label class="label" for="vb-gen-description">Ceritakan visimu</label>' +
+          '<textarea class="input" id="vb-gen-description" rows="4" maxlength="600" placeholder="Contoh: Tahun ini gweh mau lulus kuliah, lebih sehat dengan olahraga rutin, dan mulai menabung untuk liburan."></textarea>' +
+          '<small class="vb-gen-hint">Boleh tulis beberapa target dalam satu kalimat atau pisahkan per baris.</small>' +
+        '</div>' +
+        (hasItems ? '<p class="vb-gen-replace-note">Board ini sudah berisi elemen. Draft baru akan mengganti isi papan; kamu bisa langsung pilih Urungkan untuk memulihkannya.</p>' : '') +
+        '<button type="submit" class="btn btn-primary vb-generate-submit">Buat Draft Otomatis</button>' +
+      '</form>',
+      onMount: function (body) {
+        const form = body.querySelector('#vb-generate-form');
+        const descriptionWrap = body.querySelector('#vb-gen-description-wrap');
+        body.querySelectorAll('input[name="vb-gen-source"]').forEach(function (radio) {
+          radio.addEventListener('change', function () {
+            descriptionWrap.hidden = radio.value !== 'description';
+          });
+        });
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          const source = body.querySelector('input[name="vb-gen-source"]:checked').value;
+          let draft;
+          try {
+            draft = source === 'goals'
+              ? MH.visionGenerator.generateFromGoals(activeGoals, board.year)
+              : MH.visionGenerator.generateFromDescription(body.querySelector('#vb-gen-description').value, board.year);
+          } catch (err) {
+            MH.toast && MH.toast(err.message);
+            return;
+          }
+          if (hasItems && !window.confirm('Ganti isi board yang sekarang dengan draft baru? Kamu bisa pakai Urungkan setelahnya.')) return;
+          pushUndo(boardId);
+          board.items = draft.items;
+          board.categories = draft.categories;
+          if (!board.wordOfYear) board.wordOfYear = draft.wordOfYear;
+          if (!board.motto) board.motto = draft.motto;
+          applyAutoLayout(board.items);
+          saveBoard(board);
+          MH.closeModal();
+          openBoard(boardId);
+          MH.toast && MH.toast('Draft Vision Gweh sudah jadi. Kamu bisa edit semua elemennya.');
+        });
+      }
+    });
+  }
+
+  function applyAutoLayout(items) {
     const count = items.length;
+    if (!count) return;
     const cols = count === 1 ? 1 : (count <= 6 ? 2 : 3);
     const rows = Math.ceil(count / cols);
     const margin = 8;
     const gap = Math.min(4, 12 / Math.max(rows - 1, 1));
     const cellW = (100 - margin * 2 - gap * (cols - 1)) / cols;
     const cellH = (100 - margin * 2 - gap * (rows - 1)) / rows;
-
     items.forEach(function (item, index) {
       const col = index % cols;
       const row = Math.floor(index / cols);
@@ -772,7 +824,16 @@
       item.rotate = index % 2 === 0 ? -1 : 1;
       item.zIndex = index + 1;
     });
+  }
 
+  function autoArrangeItems(boardId) {
+    const board = getBoard(boardId);
+    if (!board || !board.items.length) {
+      MH.toast && MH.toast('Tambahkan teks atau foto dulu, baru bisa disusun otomatis.');
+      return;
+    }
+    pushUndo(boardId);
+    applyAutoLayout(board.items);
     saveBoard(board);
     renderCanvas(boardId);
     renderSidePanel('items', boardId);
@@ -783,9 +844,22 @@
     if (!_undoStack.length) { MH.toast && MH.toast('Tidak ada yang bisa di-undo.'); return; }
     const board = getBoard(boardId);
     if (!board) return;
-    board.items = JSON.parse(_undoStack.pop());
+    const snapshot = JSON.parse(_undoStack.pop());
+    if (Array.isArray(snapshot)) {
+      board.items = snapshot;
+    } else {
+      board.items = snapshot.items || [];
+      board.wordOfYear = snapshot.wordOfYear || '';
+      board.motto = snapshot.motto || '';
+      board.categories = snapshot.categories || [];
+    }
     saveBoard(board);
     renderCanvas(boardId);
+    renderSidePanel('items', boardId);
+    const woy = document.querySelector('.vb-woy-input[data-field="wordOfYear"]');
+    const motto = document.querySelector('.vb-woy-input[data-field="motto"]');
+    if (woy) woy.value = board.wordOfYear;
+    if (motto) motto.value = board.motto;
   }
 
   /* ───────────────────────── side panel ──────────────────────────── */

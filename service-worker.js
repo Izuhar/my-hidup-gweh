@@ -1,5 +1,5 @@
-/* my hidup gweh - Service Worker v2.21 */
-const CACHE_NAME = 'my-hidup-gweh-v2.21';
+/* my hidup gweh - Service Worker v2.22 */
+const CACHE_NAME = 'my-hidup-gweh-v2.22';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const PRECACHE_URLS = [
   './js/search.js',
   './js/report.js',
   './js/vision-db.js',
+  './js/vision-generator.js',
   './js/vision.js',
   './js/app.js',
   './icons/icon-192.png',
