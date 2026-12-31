@@ -61,7 +61,8 @@
     { id: 'mood', label: 'Mood Gweh', hash: '#mood', icon: 'smile', desc: 'Check-in suasana hati dan jurnal singkat.' },
     { id: 'goals', label: 'Target Gweh', hash: '#goals', icon: 'target', desc: 'Target jangka panjang dan milestone.' },
     { id: 'review', label: 'Review Mingguan', hash: '#review', icon: 'calendar', desc: 'Rangkuman data dan refleksi mingguan.' },
-    { id: 'activities', label: 'Ngapain yh Gweh', hash: '#activities', icon: 'smile', desc: 'Cari kegiatan yang cocok dengan kondisi saat ini.' }
+    { id: 'activities', label: 'Ngapain yh Gweh', hash: '#activities', icon: 'smile', desc: 'Cari kegiatan yang cocok dengan kondisi saat ini.' },
+    { id: 'vision', label: 'Vision Gweh', hash: '#vision', icon: 'target', desc: 'Vision board tahunan, Word of the Year, dan rencana bulanan.' }
   ];
 
   /* ---------- Date helpers ---------- */
@@ -184,7 +185,7 @@
   /* ---------- Schema versioning ---------- */
   // Naikkan SCHEMA_VERSION setiap kali normalizeState berubah secara incompatible.
   // runMigrations() dijalankan saat load — migrasi berjalan berurutan, idempotent.
-  var SCHEMA_VERSION = 5;
+  var SCHEMA_VERSION = 6;
 
   function runMigrations(raw) {
     if (!raw || typeof raw !== 'object') return raw;
@@ -224,6 +225,15 @@
       v = 5;
     }
 
+    // v5 → v6: Vision Gweh boards
+    if (v < 6) {
+      if (!Array.isArray(raw.visionBoards)) {
+        raw = Object.assign({}, raw, { visionBoards: [] });
+      }
+      raw = Object.assign({}, raw, { schemaVersion: 6 });
+      v = 6;
+    }
+
     return raw;
   }
 
@@ -240,7 +250,7 @@
         dateFormat: 'long',
         currency: 'IDR',
         notifications: { taskReminder: true, habitReminder: false, budgetAlert: true },
-        modulesEnabled: { tasks: true, money: true, habits: true, mood: true, goals: true, review: true, activities: true },
+        modulesEnabled: { tasks: true, money: true, habits: true, mood: true, goals: true, review: true, activities: true, vision: true },
         dashboardWidgets: { stats: true, agenda: true, money: true, habits: true, mood: true, goals: true }
       },
       categories: {
@@ -260,7 +270,8 @@
       weeklyReviews: {},
       activityPrefs: {},
       activityWishlist: [],
-      activityHistory: []
+      activityHistory: [],
+      visionBoards: []
     };
   }
   MH.defaultState = defaultState;
@@ -365,6 +376,63 @@
     };
   }
 
+  function normalizeVisionItem(item) {
+    if (!item || typeof item !== 'object') return null;
+    return {
+      id: item.id || MH.uid('vi'),
+      type: ['image', 'text', 'quote', 'sticker'].indexOf(item.type) !== -1 ? item.type : 'text',
+      content: String(item.content || ''),
+      x: Number(item.x) || 0,
+      y: Number(item.y) || 0,
+      w: Number(item.w) || 20,
+      h: Number(item.h) || 20,
+      rotate: Number(item.rotate) || 0,
+      fontSize: Number(item.fontSize) || 16,
+      fontWeight: String(item.fontWeight || 'normal'),
+      color: String(item.color || '#252B28'),
+      bgColor: String(item.bgColor || 'transparent'),
+      category: String(item.category || ''),
+      zIndex: Number(item.zIndex) || 1,
+      createdAt: item.createdAt || new Date().toISOString()
+    };
+  }
+
+  function normalizeMonthPlan(m) {
+    if (!m || typeof m !== 'object') return null;
+    return {
+      month: Number(m.month) >= 1 && Number(m.month) <= 12 ? Number(m.month) : 1,
+      theme: String(m.theme || ''),
+      focus: String(m.focus || ''),
+      checklist: Array.isArray(m.checklist) ? m.checklist.map(function (c) {
+        return { id: c.id || MH.uid('mc'), text: String(c.text || ''), done: Boolean(c.done) };
+      }) : []
+    };
+  }
+
+  function normalizeVisionBoard(b) {
+    if (!b || typeof b !== 'object') return null;
+    return {
+      id: b.id || MH.uid('vb'),
+      year: Number(b.year) || new Date().getFullYear(),
+      title: String(b.title || 'Vision Gweh'),
+      wordOfYear: String(b.wordOfYear || ''),
+      motto: String(b.motto || ''),
+      thingsToFight: String(b.thingsToFight || ''),
+      thingsToLeave: String(b.thingsToLeave || ''),
+      thingsToKeep: String(b.thingsToKeep || ''),
+      categories: Array.isArray(b.categories) ? b.categories : [],
+      items: Array.isArray(b.items) ? b.items.map(normalizeVisionItem).filter(Boolean) : [],
+      monthlyPlans: Array.isArray(b.monthlyPlans) ? b.monthlyPlans.map(normalizeMonthPlan).filter(Boolean) : [],
+      archived: Boolean(b.archived),
+      createdAt: b.createdAt || new Date().toISOString(),
+      updatedAt: b.updatedAt || b.createdAt || new Date().toISOString()
+    };
+  }
+
+  MH.normalizeVisionBoard = normalizeVisionBoard;
+  MH.normalizeVisionItem = normalizeVisionItem;
+  MH.normalizeMonthPlan = normalizeMonthPlan;
+
   function normalizeState(raw) {
     raw = runMigrations(raw);
     const base = defaultState();
@@ -451,6 +519,7 @@
     s.activityPrefs = Object.assign({}, base.activityPrefs, raw.activityPrefs || {});
     s.activityWishlist = Array.isArray(raw.activityWishlist) ? raw.activityWishlist.filter(function (id, i, all) { return typeof id === 'string' && all.indexOf(id) === i; }) : [];
     s.activityHistory = (Array.isArray(raw.activityHistory) ? raw.activityHistory : []).filter(function (h) { return h && typeof h.activityId === 'string' && ['in_progress', 'completed', 'skipped', 'abandoned'].indexOf(h.status) !== -1; }).map(function (h) { return { id: String(h.id || MH.uid('activity')), activityId: h.activityId, status: h.status, createdAt: h.createdAt || new Date().toISOString(), updatedAt: h.updatedAt || '', feedback: String(h.feedback || '') }; });
+    s.visionBoards = (Array.isArray(raw.visionBoards) ? raw.visionBoards : []).map(normalizeVisionBoard);
     return s;
   }
   MH.normalizeState = normalizeState;

@@ -2,14 +2,14 @@
 (function () {
   'use strict';
   const MH = window.MH;
-  const VIEWS = ['overview', 'tasks', 'money', 'habits', 'mood', 'goals', 'review', 'activities', 'settings'];
+  const VIEWS = ['overview', 'tasks', 'money', 'habits', 'mood', 'goals', 'review', 'activities', 'vision', 'settings'];
   const TITLES = {
     overview: 'Ringkasan', tasks: 'Tugas Gweh', money: 'Uang Gweh', habits: 'Habit Gweh',
-    mood: 'Mood Gweh', goals: 'Target Gweh', review: 'Review Mingguan', activities: 'Ngapain yh Gweh', settings: 'Pengaturan'
+    mood: 'Mood Gweh', goals: 'Target Gweh', review: 'Review Mingguan', activities: 'Ngapain yh Gweh', vision: 'Vision Gweh', settings: 'Pengaturan'
   };
   const SHORT_TITLES = {
     overview: 'Ringkasan', tasks: 'Tugas', money: 'Uang', habits: 'Habit',
-    mood: 'Mood', goals: 'Target', review: 'Review', activities: 'Ngapain', settings: 'Pengaturan'
+    mood: 'Mood', goals: 'Target', review: 'Review', activities: 'Ngapain', vision: 'Vision', settings: 'Pengaturan'
   };
   let currentView = 'overview';
   let mediaQuery = null;
@@ -79,7 +79,7 @@
     });
     const moreBtn = document.getElementById('open-more');
     if (moreBtn) {
-      const inMore = ['habits', 'mood', 'goals', 'review', 'activities', 'settings'].indexOf(currentView) !== -1;
+      const inMore = ['habits', 'mood', 'goals', 'review', 'activities', 'vision', 'settings'].indexOf(currentView) !== -1;
       moreBtn.classList.toggle('is-active', inMore);
     }
   }

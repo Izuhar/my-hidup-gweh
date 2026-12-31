@@ -1124,3 +1124,153 @@ select.input { cursor: pointer; }
   .mood-emoji { font-size: 1.35rem; }
   .habit-streak-row .btn-sm { min-height: 44px; }
 }
+
+
+/* ═══════════════════════════════════════════
+   Vision Gweh — scrapbook aesthetic styles
+   ═══════════════════════════════════════════ */
+
+/* ── Empty state ── */
+.vb-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 1.5rem; text-align: center; gap: 1rem; }
+.vb-empty-art { font-size: 4rem; }
+.vb-empty-title { font-size: 1.3rem; font-weight: 700; color: var(--color-ink); margin: 0; }
+.vb-empty-sub { color: var(--color-muted); margin: 0; max-width: 30ch; }
+.vb-new-btn { margin-top: 0.5rem; }
+.vb-archive-hint { text-align: center; padding: 1.5rem 0 0.5rem; }
+
+/* ── Board grid (card list) ── */
+.vb-board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.vb-board-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 1.25rem; cursor: pointer; transition: box-shadow 0.15s, transform 0.15s; display: flex; flex-direction: column; gap: 0.4rem; }
+.vb-board-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); transform: translateY(-2px); }
+.vb-board-card-archived { opacity: 0.7; }
+.vb-card-year { font-size: 2rem; font-weight: 800; color: var(--color-brand); line-height: 1; }
+.vb-card-title { font-weight: 600; color: var(--color-ink); }
+.vb-card-meta { font-size: 0.8rem; color: var(--color-muted); }
+.vb-card-actions { display: flex; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; flex-wrap: wrap; }
+
+/* ── Menu list modal ── */
+.vb-menu-list { display: flex; flex-direction: column; gap: 0.25rem; }
+.vb-menu-item { background: none; border: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm, 6px); cursor: pointer; font-size: 0.95rem; text-align: left; color: var(--color-ink); transition: background 0.12s; }
+.vb-menu-item:hover { background: var(--color-bg); }
+.vb-menu-danger { color: var(--color-danger, #c0392b); }
+
+/* ── Word of Year section ── */
+.vb-woy-section { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 1rem; margin-bottom: 1rem; }
+.vb-woy-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.vb-woy-row:last-child { margin-bottom: 0; }
+.vb-woy-col { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 0.3rem; }
+.vb-woy-label { font-size: 0.75rem; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+
+/* ── Editor layout ── */
+.vb-editor-wrap { display: grid; grid-template-columns: 1fr 280px; gap: 1rem; align-items: start; }
+@media (max-width: 860px) { .vb-editor-wrap { grid-template-columns: 1fr; } .vb-editor-right { order: -1; } }
+.vb-editor-left { display: flex; flex-direction: column; gap: 0.75rem; }
+.vb-editor-right { display: flex; flex-direction: column; gap: 0.5rem; }
+
+/* ── Canvas ── */
+.vb-canvas-wrap { border-radius: var(--radius-card); overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.12); }
+.vb-canvas { position: relative; width: 100%; aspect-ratio: 9 / 16; background: #F5F0E8; overflow: hidden; cursor: default; user-select: none; }
+[data-theme="dark"] .vb-canvas { background: #2a2522; }
+
+/* ── Canvas items ── */
+.vb-item { position: absolute; cursor: grab; user-select: none; touch-action: none; box-sizing: border-box; min-width: 24px; min-height: 24px; }
+.vb-item:active { cursor: grabbing; }
+.vb-item-selected { outline: 2px dashed var(--color-brand); outline-offset: 2px; }
+
+.vb-item.type-image img { width: 100%; height: 100%; object-fit: cover; border: 6px solid #fff; box-shadow: 2px 4px 12px rgba(0,0,0,0.18); display: block; }
+.vb-item.type-text { padding: 0.25rem 0.4rem; word-break: break-word; overflow: hidden; line-height: 1.4; }
+.vb-item.type-quote { font-style: italic; padding: 0.5rem 0.75rem; word-break: break-word; overflow: hidden; line-height: 1.5; }
+.vb-quote { display: flex; gap: 0.1em; align-items: flex-start; flex-wrap: wrap; }
+.vb-quote-mark { font-size: 1.5em; line-height: 1; color: var(--color-brand); flex-shrink: 0; }
+.vb-sticker { display: flex; align-items: center; justify-content: center; line-height: 1; }
+.vb-img-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2rem; background: rgba(0,0,0,0.05); border: 2px dashed rgba(0,0,0,0.15); border-radius: 4px; }
+.vb-category-tag { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; background: var(--color-butter, #FFF4CC); color: var(--color-ink); transform: rotate(-1.5deg); box-shadow: 1px 2px 4px rgba(0,0,0,0.1); }
+
+/* Handles */
+.vb-resize-handle { position: absolute; bottom: -5px; right: -5px; width: 14px; height: 14px; background: var(--color-brand); border: 2px solid #fff; border-radius: 3px; cursor: se-resize; z-index: 10; }
+.vb-rotate-handle { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; background: var(--color-brand); color: #fff; border: 2px solid #fff; border-radius: 50%; cursor: grab; z-index: 10; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; }
+.vb-inline-edit { background: rgba(255,255,255,0.9); border: 1px solid var(--color-brand); border-radius: 3px; resize: none; font-inherit: inherit; padding: 0.2rem; outline: none; }
+
+/* ── Toolbar ── */
+.vb-toolbar { display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.5rem 0; }
+.vb-tool-btn { padding: 0.4rem 0.75rem; font-size: 0.82rem; }
+
+/* ── Prop panel ── */
+.vb-prop-panel { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 0.75rem 1rem; }
+.vb-prop-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.vb-prop-row:last-child { margin-bottom: 0; }
+.vb-prop-label { font-size: 0.78rem; color: var(--color-muted); white-space: nowrap; }
+.vb-prop-range { flex: 1; min-width: 80px; }
+.vb-prop-color { width: 32px; height: 32px; border: none; padding: 0; border-radius: 4px; cursor: pointer; }
+.vb-prop-delete { margin-left: auto; color: var(--color-danger, #c0392b); }
+
+/* ── Side panel ── */
+.vb-editor-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--color-line); }
+.vb-tab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; padding: 0.5rem 0.25rem; font-size: 0.82rem; cursor: pointer; color: var(--color-muted); transition: color 0.15s, border-color 0.15s; }
+.vb-tab.is-active { color: var(--color-brand); border-bottom-color: var(--color-brand); font-weight: 600; }
+.vb-side-panel { max-height: 480px; overflow-y: auto; padding: 0.5rem 0; }
+.vb-side-empty { padding: 1rem; color: var(--color-muted); font-size: 0.88rem; }
+.vb-side-hint { font-size: 0.8rem; color: var(--color-muted); padding: 0.25rem 0 0.5rem; }
+.vb-item-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.vb-item-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; border-radius: var(--radius-sm, 6px); cursor: pointer; transition: background 0.12s; }
+.vb-item-row:hover, .vb-item-row.is-selected { background: var(--color-bg); }
+.vb-item-type-badge { font-size: 0.7rem; padding: 0.1rem 0.4rem; background: var(--color-line); border-radius: 3px; color: var(--color-muted); }
+.vb-item-label { font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Monthly grid ── */
+.vb-monthly-wrap { max-width: 100%; }
+.vb-monthly-header { margin-bottom: 1.25rem; }
+.vb-monthly-title { font-size: 1.3rem; font-weight: 700; margin: 0 0 0.25rem; }
+.vb-monthly-sub { color: var(--color-muted); margin: 0; }
+.vb-month-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+@media (max-width: 600px) { .vb-month-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 380px) { .vb-month-grid { grid-template-columns: 1fr; } }
+.vb-month-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.vb-month-card-head { display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 0.25rem; }
+.vb-month-num { font-size: 1.3rem; font-weight: 800; color: var(--color-brand); line-height: 1; }
+.vb-month-name { font-size: 0.85rem; font-weight: 600; color: var(--color-ink); }
+.vb-month-input { font-size: 0.82rem; padding: 0.3rem 0.5rem; }
+.vb-month-checklist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.vb-cl-item label { display: flex; align-items: flex-start; gap: 0.4rem; font-size: 0.82rem; cursor: pointer; }
+.vb-cl-item input[type="checkbox"] { margin-top: 0.1rem; flex-shrink: 0; }
+.vb-cl-add-row { display: flex; }
+.vb-cl-new { font-size: 0.8rem; }
+
+/* ── Monthly mini (side panel) ── */
+.vb-monthly-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; margin-top: 0.5rem; }
+.vb-month-mini-card { background: var(--color-bg); border: 1px solid var(--color-line); border-radius: 4px; padding: 0.3rem 0.4rem; }
+.vb-month-mini-label { font-size: 0.72rem; font-weight: 700; color: var(--color-brand); }
+.vb-month-mini-theme { font-size: 0.7rem; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vb-month-mini-empty { font-size: 0.7rem; color: var(--color-muted); }
+
+/* ── Goals side panel ── */
+.vb-goal-link-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.vb-goal-link-row { display: flex; flex-direction: column; gap: 0.2rem; }
+.vb-goal-link-title { font-size: 0.84rem; font-weight: 600; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vb-goal-link-bar { height: 4px; background: var(--color-line); border-radius: 2px; overflow: hidden; }
+.vb-goal-link-fill { height: 100%; background: var(--color-brand); border-radius: 2px; }
+.vb-goal-link-pct { font-size: 0.75rem; color: var(--color-muted); }
+
+/* ── Export ── */
+.vb-export-wrap { max-width: 540px; display: flex; flex-direction: column; gap: 1.25rem; }
+.vb-export-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+.vb-export-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; padding: 1.25rem 1rem; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); cursor: pointer; font-size: 1.1rem; font-weight: 600; transition: background 0.15s, box-shadow 0.15s; }
+.vb-export-card span { font-size: 0.78rem; font-weight: 400; color: var(--color-muted); }
+.vb-export-card:hover { background: var(--color-bg); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.vb-export-note { font-size: 0.82rem; color: var(--color-muted); }
+
+/* ── Archive ── */
+.vb-archive-wrap { display: flex; flex-direction: column; gap: 1rem; }
+.vb-danger-btn { color: var(--color-danger, #c0392b); }
+
+/* ── Pickers ── */
+.vb-sticker-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; }
+.vb-sticker-pick { font-size: 1.75rem; background: none; border: 1px solid var(--color-line); border-radius: 8px; width: 48px; height: 48px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.12s; }
+.vb-sticker-pick:hover { background: var(--color-bg); }
+.vb-cat-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; }
+.vb-cat-pick { padding: 0.4rem 0.9rem; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: 20px; cursor: pointer; font-size: 0.88rem; transition: background 0.12s, border-color 0.12s; }
+.vb-cat-pick:hover { background: var(--color-brand); color: #fff; border-color: var(--color-brand); }
+
+/* ── Form helpers ── */
+.vb-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.vb-form .form-hint { font-size: 0.78rem; color: var(--color-muted); }

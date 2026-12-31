@@ -218,7 +218,7 @@
         backupVersion: 2,
         schemaVersion: s.schemaVersion || 5,
         exportedAt: new Date().toISOString(),
-        includes: ['profile', 'tasks', 'transactions', 'budgets', 'savingGoals', 'wallets', 'habits', 'habitLogs', 'habitSkips', 'moodEntries', 'goals', 'weeklyReviews', 'activityPrefs', 'activityWishlist', 'activityHistory', 'categories', 'prefs'],
+        includes: ['profile', 'tasks', 'transactions', 'budgets', 'savingGoals', 'wallets', 'habits', 'habitLogs', 'habitSkips', 'moodEntries', 'goals', 'weeklyReviews', 'activityPrefs', 'activityWishlist', 'activityHistory', 'visionBoards', 'categories', 'prefs'],
         data: {
           profile: s.profile,
           tasks: s.tasks,
@@ -235,6 +235,7 @@
           activityPrefs: s.activityPrefs,
           activityWishlist: s.activityWishlist,
           activityHistory: s.activityHistory,
+          visionBoards: s.visionBoards,
           categories: s.categories,
           prefs: s.prefs
         }
@@ -264,7 +265,7 @@
         if (parsed && parsed.backupVersion === 2 && parsed.data && typeof parsed.data === 'object') {
           source = Object.assign({}, parsed.data, { schemaVersion: parsed.schemaVersion });
         }
-        const known = ['tasks', 'habits', 'moodEntries', 'goals', 'transactions', 'habitLogs', 'budgets', 'savingGoals', 'activityHistory', 'activityWishlist'];
+        const known = ['tasks', 'habits', 'moodEntries', 'goals', 'transactions', 'habitLogs', 'budgets', 'savingGoals', 'activityHistory', 'activityWishlist', 'visionBoards'];
         const ok = source && typeof source === 'object' && !Array.isArray(source) && known.some(function (k) { return k in source; });
         if (!ok) {
           MH.toast('Struktur file tidak dikenali sebagai cadangan my hidup gweh.', 'error');
