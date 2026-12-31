@@ -22,7 +22,7 @@
 
   function autosave() {
     if (_saveTimer) clearTimeout(_saveTimer);
-    _saveTimer = setTimeout(function () { MH.save(); }, 800);
+    _saveTimer = setTimeout(function () { MH.save(true); }, 800);
   }
 
   function pushUndo(boardId) {
@@ -47,7 +47,7 @@
   function deleteBoard(id) {
     MH.state.visionBoards = MH.state.visionBoards.filter(function (b) { return b.id !== id; });
     if (MH.visionDB) MH.visionDB.deleteBoardImages(id).catch(function () {});
-    MH.save();
+    MH.save(true);
   }
 
   function formatYear(y) { return String(y); }
@@ -229,7 +229,7 @@
             id: MH.uid('vb'), year: yr, title: title, wordOfYear: woy
           });
           MH.state.visionBoards.push(board);
-          MH.save();
+          MH.save(true);
           MH.closeModal();
           openBoard(board.id);
         });
