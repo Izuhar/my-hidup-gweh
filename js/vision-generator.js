@@ -68,25 +68,77 @@
       classify(text).forEach(function (cat) { if (found.indexOf(cat) === -1) found.push(cat); });
     });
     const selectedCats = (categories && categories.length ? categories : found).slice(0, 6);
+    const palette = selectedCats.indexOf('Hubungan') !== -1 || selectedCats.indexOf('Kesehatan') !== -1
+      ? ['#F5D8D8', '#F8E8D9', '#FFF9EF', '#EBC4CF']
+      : ['#E5E9D5', '#F4E5B7', '#FFF9EF', '#E6D8C8'];
     const items = [
-      item('text', String(year) + ' · ' + title, { w: 62, h: 13, fontSize: 24, fontWeight: 'bold', color: '#28594F' }),
-      item('quote', '“' + theme.motto + '”', { w: 68, h: 13, fontSize: 16, color: '#514943' })
+      item('text', String(year) + ' · ' + String(title || 'Visi Gweh').toLocaleUpperCase('id-ID'), { w: 82, h: 13, fontSize: 26, fontWeight: 'bold', color: '#28594F' }),
+      item('quote', '“' + theme.motto + '”', { w: 68, h: 12, fontSize: 16, color: '#514943', bgColor: palette[2] })
     ];
     cleaned.forEach(function (text, index) {
       items.push(item('text', text, {
-        w: 37,
-        h: Math.max(13, Math.min(22, 10 + Math.ceil(text.length / 26) * 4)),
+        w: 39,
+        h: Math.max(12, Math.min(18, 10 + Math.ceil(text.length / 32) * 3)),
         fontSize: 14,
         fontWeight: index === 0 ? 'bold' : 'normal',
-        bgColor: index % 2 ? '#F1E6D5' : '#FFFDF8',
-        rotate: index % 2 ? 1 : -1
+        bgColor: palette[index % palette.length],
+        rotate: index % 2 ? 1.5 : -1.5
       }));
     });
     selectedCats.forEach(function (category) {
-      items.push(item('category-tag', category, { w: 28, h: 9, fontSize: 12, bgColor: '#E8DCC8' }));
+      items.push(item('category-tag', category, { w: 26, h: 8, fontSize: 12, bgColor: palette[1] }));
     });
-    items.push(item('sticker', '🌱', { w: 12, h: 12, fontSize: 34 }));
+    items.push(item('sticker', '✿', { w: 12, h: 12, fontSize: 34 }));
+    items.push(item('sticker', '♡', { w: 10, h: 10, fontSize: 30 }));
+    items.push(item('sticker', '✦', { w: 10, h: 10, fontSize: 28 }));
+    layoutScrapbook(items);
     return { wordOfYear: theme.word, motto: theme.motto, categories: selectedCats, items: items };
+  }
+
+  function layoutScrapbook(items) {
+    const title = items[0];
+    const quote = items[1];
+    if (title) Object.assign(title, { x: 9, y: 5, w: 82, h: 13, rotate: -2, zIndex: 10 });
+    if (quote) Object.assign(quote, { x: 17, y: 19, w: 66, h: 10, rotate: 1.5, zIndex: 9 });
+
+    const cardSlots = [
+      { x: 6, y: 35, w: 42, h: 12, r: -2 }, { x: 53, y: 33, w: 41, h: 14, r: 2 },
+      { x: 9, y: 51, w: 39, h: 12, r: 1.5 }, { x: 54, y: 50, w: 40, h: 13, r: -1 },
+      { x: 5, y: 68, w: 42, h: 12, r: -1.5 }, { x: 54, y: 67, w: 40, h: 13, r: 2 },
+      { x: 14, y: 84, w: 70, h: 10, r: -1 }
+    ];
+    const tagSlots = [
+      { x: 5, y: 30, r: -3 }, { x: 67, y: 29, r: 2 }, { x: 8, y: 47, r: 2 },
+      { x: 67, y: 46, r: -2 }, { x: 5, y: 64, r: -2 }, { x: 67, y: 63, r: 3 }
+    ];
+    const stickerSlots = [
+      { x: 82, y: 13, r: 10 }, { x: 2, y: 83, r: -8 }, { x: 83, y: 83, r: 6 }
+    ];
+    let cardIndex = 0, tagIndex = 0, stickerIndex = 0, imageIndex = 0;
+    items.slice(2).forEach(function (entry) {
+      if (entry.type === 'text') {
+        const slot = cardSlots[cardIndex % cardSlots.length];
+        Object.assign(entry, { x: slot.x, y: slot.y, w: slot.w, h: slot.h, rotate: slot.r, zIndex: 5 + cardIndex });
+        cardIndex++;
+      } else if (entry.type === 'category-tag') {
+        const slot = tagSlots[tagIndex % tagSlots.length];
+        Object.assign(entry, { x: slot.x, y: slot.y, w: 26, h: 7, rotate: slot.r, zIndex: 12 + tagIndex });
+        tagIndex++;
+      } else if (entry.type === 'sticker') {
+        const slot = stickerSlots[stickerIndex % stickerSlots.length];
+        Object.assign(entry, { x: slot.x, y: slot.y, w: 12, h: 12, rotate: slot.r, zIndex: 15 + stickerIndex });
+        stickerIndex++;
+      } else if (entry.type === 'image') {
+        const photoSlots = [
+          { x: 54, y: 25, w: 37, h: 19, r: 3 }, { x: 7, y: 61, w: 35, h: 19, r: -3 },
+          { x: 58, y: 78, w: 34, h: 17, r: 2 }, { x: 8, y: 20, w: 32, h: 17, r: -2 }
+        ];
+        const slot = photoSlots[imageIndex % photoSlots.length];
+        Object.assign(entry, { x: slot.x, y: slot.y, w: slot.w, h: slot.h, rotate: slot.r, zIndex: 3 + imageIndex });
+        imageIndex++;
+      }
+    });
+    return items;
   }
 
   function generateFromDescription(description, year) {
@@ -112,6 +164,7 @@
   MH.visionGenerator = {
     generateFromDescription: generateFromDescription,
     generateFromGoals: generateFromGoals,
+    layoutScrapbook: layoutScrapbook,
     classify: classify
   };
 })();

@@ -1316,3 +1316,41 @@ select.input { cursor: pointer; }
 .vb-gen-description { display: flex; flex-direction: column; gap: 0.35rem; }
 .vb-gen-replace-note { margin: 0; padding: 0.65rem; border-left: 3px solid var(--color-brand); background: var(--color-surface-soft); font-size: 0.82rem; line-height: 1.45; }
 .vb-generate-submit { width: 100%; }
+
+
+/* Vision Gweh scrapbook generator treatment */
+.vb-canvas {
+  background-color: #F3EADD;
+  background-image: radial-gradient(ellipse at 18% 27%, rgba(216, 188, 157, 0.20), transparent 32%), radial-gradient(ellipse at 84% 72%, rgba(236, 193, 202, 0.16), transparent 28%), repeating-linear-gradient(0deg, rgba(95, 75, 55, 0.018) 0 1px, transparent 1px 5px);
+}
+[data-theme="dark"] .vb-canvas { background-color: #F3EADD; }
+.vb-canvas::before, .vb-canvas::after { content: ''; position: absolute; pointer-events: none; z-index: 1; }
+.vb-canvas::before { left: 16%; top: 14%; width: 68%; height: 15%; background: #E9C4CB; clip-path: polygon(2% 7%, 96% 0, 100% 86%, 4% 100%, 0 20%); transform: rotate(-2deg); }
+.vb-canvas::after { right: 8%; top: 6%; width: 16%; height: 3%; background: rgba(224, 187, 119, 0.62); transform: rotate(8deg); }
+.vb-item.type-text.vb-paper-note {
+  padding: 0.65rem 0.7rem;
+  border: 1px solid rgba(91, 70, 48, 0.14);
+  border-radius: 2px;
+  box-shadow: 2px 4px 7px rgba(65, 47, 31, 0.20);
+  overflow: visible;
+  line-height: 1.35;
+}
+.vb-item.type-text.vb-paper-note::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 31%;
+  width: 38%;
+  height: 9px;
+  background: rgba(233, 204, 166, 0.78);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+.vb-item.type-quote {
+  padding: 0.55rem 0.75rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  border: 1px solid rgba(91, 70, 48, 0.12);
+  box-shadow: 1px 3px 6px rgba(65, 47, 31, 0.12);
+}
+.vb-item.type-sticker { color: #9D4055; text-shadow: 0 1px 0 #fff, 1px 2px 0 rgba(108, 75, 60, 0.18); }
+.vb-item.type-image img { transform: rotate(-1deg); }

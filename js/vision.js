@@ -254,7 +254,7 @@
         '<div class="vb-editor-heading"><h2>' + esc(board.title) + '</h2><p>Isi kata tahun dan motto, lalu tambahkan teks atau foto ke papan di bawah.</p></div>' +
         renderWordOfYearSection(board) +
         '<section class="vb-board-workspace" aria-label="Editor vision board">' +
-          '<div class="vb-workspace-head"><h3>Papan visi kamu</h3><p>Pilih salah satu untuk mulai. Kamu bisa geser elemen setelah ditambahkan.</p></div>' +
+          '<div class="vb-workspace-head"><h3>Papan visi kamu</h3><p>Tambahkan isi sendiri, atau pilih Buat Isi Board untuk membuat scrapbook otomatis dari visimu.</p></div>' +
           '<div class="vb-toolbar" id="vb-toolbar" aria-label="Tambah elemen ke papan">' +
             '<button class="btn btn-sm vb-tool-btn" id="vbt-text">✏️ Tambah teks</button>' +
             '<button class="btn btn-sm vb-tool-btn" id="vbt-quote">💬 Tambah kutipan</button>' +
@@ -411,6 +411,7 @@
       el.style.fontWeight = item.fontWeight || 'normal';
       el.style.color = item.color || '#252B28';
       el.style.backgroundColor = item.bgColor || 'transparent';
+      if (item.type === 'text' && item.bgColor && item.bgColor !== 'transparent') el.classList.add('vb-paper-note');
       if (item.type === 'sticker') {
         el.textContent = item.content;
         el.style.fontSize = (item.fontSize || 32) + 'px';
@@ -749,7 +750,7 @@
     MH.openModal({
       title: 'Buat Isi Board Otomatis',
       html: '<form id="vb-generate-form" class="vb-form vb-generate-form">' +
-        '<p class="vb-generate-intro">Pilih satu sumber. Gweh akan membuat draft kata tahun, motto, kategori, teks target, stiker, dan susunan papan. Semua diproses di perangkat ini.</p>' +
+        '<p class="vb-generate-intro">Pilih satu sumber. Gweh akan membuat komposisi scrapbook yang berbeda, dengan kertas catatan, label kategori, aksen, dan susunan yang mengikuti isi visimu. Semua diproses di perangkat ini.</p>' +
         '<fieldset class="vb-source-options"><legend>Sumber isi board</legend>' +
           '<label class="vb-source-option"><input type="radio" name="vb-gen-source" value="description" checked><span><strong>Dari deskripsi visiku</strong><small>Tulis gambaran tahun atau target yang kamu mau.</small></span></label>' +
           '<label class="vb-source-option"><input type="radio" name="vb-gen-source" value="goals" ' + (!activeGoals.length ? 'disabled' : '') + '><span><strong>Dari Target Gweh</strong><small>' + (activeGoals.length ? activeGoals.length + ' target aktif akan dipakai.' : 'Belum ada target aktif. Tambahkan di Target Gweh dulu.') + '</small></span></label>' +
@@ -782,13 +783,14 @@
             MH.toast && MH.toast(err.message);
             return;
           }
-          if (hasItems && !window.confirm('Ganti isi board yang sekarang dengan draft baru? Kamu bisa pakai Urungkan setelahnya.')) return;
+          if (hasItems && !window.confirm('Ganti isi board yang sekarang dengan draft baru? Foto lokal yang sudah kamu tambahkan akan tetap dipakai.')) return;
+          const photos = board.items.filter(function (current) { return current.type === 'image'; });
           pushUndo(boardId);
-          board.items = draft.items;
+          board.items = draft.items.concat(photos);
           board.categories = draft.categories;
           if (!board.wordOfYear) board.wordOfYear = draft.wordOfYear;
           if (!board.motto) board.motto = draft.motto;
-          applyAutoLayout(board.items);
+          MH.visionGenerator.layoutScrapbook(board.items);
           saveBoard(board);
           MH.closeModal();
           openBoard(boardId);

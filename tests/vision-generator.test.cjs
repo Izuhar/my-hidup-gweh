@@ -13,6 +13,20 @@ test('description generator creates a complete editable draft', function () {
   assert(draft.items.some(function (i) { return i.content.indexOf('lulus kuliah') !== -1; }), 'keeps user goal words');
   assert(draft.items.some(function (i) { return i.type === 'category-tag' && i.content === 'Pendidikan'; }), 'classifies education');
   assert(draft.wordOfYear && draft.motto, 'suggests word and motto');
+  assert(draft.items[0].content.indexOf('2026') === 0, 'year is the collage headline');
+  assert(draft.items.filter(function (i) { return i.type === 'sticker'; }).length >= 3, 'adds scrapbook accents');
+  assert(draft.items.some(function (i) { return i.type === 'text' && i.bgColor !== 'transparent'; }), 'uses paper-note cards');
+  assert(draft.items[2].rotate !== draft.items[3].rotate, 'alternates note tilt');
+});
+
+test('layoutScrapbook positions photos as separate collage cutouts', function () {
+  const draft = MH.visionGenerator.generateFromDescription('Mau jalan-jalan dan menikmati waktu.', 2026);
+  const photo = MH.normalizeVisionItem({ id: 'photo-1', type: 'image', content: 'photo-1' });
+  const items = draft.items.concat([photo]);
+  MH.visionGenerator.layoutScrapbook(items);
+  assert(photo.w < 50 && photo.h < 30, 'photo gets a portrait collage frame');
+  assert(photo.rotate !== 0, 'photo gets a slight scrapbook tilt');
+  assert(items[0].zIndex > photo.zIndex, 'headline sits above the photo layer');
 });
 
 test('description generator rejects empty description', function () {
