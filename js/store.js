@@ -180,9 +180,40 @@
     return num.toLocaleString('id-ID');
   };
 
+  /* ---------- Schema versioning ---------- */
+  // Naikkan SCHEMA_VERSION setiap kali normalizeState berubah secara incompatible.
+  // runMigrations() dijalankan saat load — migrasi berjalan berurutan, idempotent.
+  var SCHEMA_VERSION = 3;
+
+  function runMigrations(raw) {
+    if (!raw || typeof raw !== 'object') return raw;
+    var v = Number(raw.schemaVersion || raw.version || 1);
+
+    // v1 → v2: tidak ada perubahan skema, hanya bump version
+    if (v < 2) {
+      raw = Object.assign({}, raw, { version: 2 });
+      v = 2;
+    }
+
+    // v2 → v3: tambahkan habitSkips jika belum ada; pastikan savingGoals array
+    if (v < 3) {
+      if (!raw.habitSkips || typeof raw.habitSkips !== 'object' || Array.isArray(raw.habitSkips)) {
+        raw = Object.assign({}, raw, { habitSkips: {} });
+      }
+      if (!Array.isArray(raw.savingGoals)) {
+        raw = Object.assign({}, raw, { savingGoals: [] });
+      }
+      raw = Object.assign({}, raw, { schemaVersion: 3 });
+      v = 3;
+    }
+
+    return raw;
+  }
+
   /* ---------- Default state ---------- */
   function defaultState() {
     return {
+      schemaVersion: SCHEMA_VERSION,
       version: 2,
       profile: { name: '' },
       prefs: {
@@ -314,9 +345,11 @@
   }
 
   function normalizeState(raw) {
+    raw = runMigrations(raw);
     const base = defaultState();
     if (!raw || typeof raw !== 'object') return base;
     const s = Object.assign({}, base, raw);
+    s.schemaVersion = SCHEMA_VERSION;
     s.version = 2;
     s.profile = Object.assign({ name: '' }, raw.profile || {});
     s.prefs = Object.assign({}, base.prefs, raw.prefs || {});

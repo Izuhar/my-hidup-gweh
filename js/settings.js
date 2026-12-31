@@ -184,11 +184,33 @@
       });
     });
 
-    // Export
+    // Export — backup v2 dengan envelope
     container.querySelector('#set-export').addEventListener('click', function () {
-      const payload = Object.assign({}, s, { exportedAt: new Date().toISOString(), app: 'my hidup gweh', version: 2 });
+      var s = MH.state;
+      var payload = {
+        app: 'my hidup gweh',
+        backupVersion: 2,
+        schemaVersion: s.schemaVersion || 3,
+        exportedAt: new Date().toISOString(),
+        includes: ['profile', 'tasks', 'transactions', 'budgets', 'savingGoals', 'habits', 'habitLogs', 'habitSkips', 'moodEntries', 'goals', 'weeklyReviews', 'categories', 'prefs'],
+        data: {
+          profile: s.profile,
+          tasks: s.tasks,
+          transactions: s.transactions,
+          budgets: s.budgets,
+          savingGoals: s.savingGoals,
+          habits: s.habits,
+          habitLogs: s.habitLogs,
+          habitSkips: s.habitSkips,
+          moodEntries: s.moodEntries,
+          goals: s.goals,
+          weeklyReviews: s.weeklyReviews,
+          categories: s.categories,
+          prefs: s.prefs
+        }
+      };
       MH.downloadFile('my-hidup-gweh-backup-' + MH.today() + '.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
-      MH.toast('Cadangan JSON diunduh.', 'success');
+      MH.toast('Cadangan JSON v2 diunduh.', 'success');
     });
 
     // Import
@@ -207,17 +229,23 @@
           fileInput.value = '';
           return;
         }
+        // Dukung backup v2 (envelope) dan v1 (flat)
+        var source = parsed;
+        if (parsed && parsed.backupVersion === 2 && parsed.data && typeof parsed.data === 'object') {
+          source = Object.assign({}, parsed.data, { schemaVersion: parsed.schemaVersion });
+        }
         const known = ['tasks', 'habits', 'moodEntries', 'goals', 'transactions', 'habitLogs', 'budgets', 'savingGoals'];
-        const ok = parsed && typeof parsed === 'object' && !Array.isArray(parsed) && known.some(function (k) { return k in parsed; });
+        const ok = source && typeof source === 'object' && !Array.isArray(source) && known.some(function (k) { return k in source; });
         if (!ok) {
           MH.toast('Struktur file tidak dikenali sebagai cadangan my hidup gweh.', 'error');
           fileInput.value = '';
           return;
         }
-        const norm = MH.normalizeState(parsed);
+        const norm = MH.normalizeState(source);
+        var exportedAt = parsed.exportedAt ? ' (diekspor ' + new Date(parsed.exportedAt).toLocaleDateString('id-ID') + ')' : '';
         MH.openModal({
           title: 'Impor cadangan?',
-          html: '<p class="modal-text">File ini berisi ' + norm.tasks.length + ' tugas, ' + norm.transactions.length + ' transaksi, ' + norm.habits.length + ' habit, ' + norm.moodEntries.length + ' catatan mood, dan ' + norm.goals.length + ' target.</p>' +
+          html: '<p class="modal-text">File ini berisi ' + norm.tasks.length + ' tugas, ' + norm.transactions.length + ' transaksi, ' + norm.habits.length + ' habit, ' + norm.moodEntries.length + ' catatan mood, dan ' + norm.goals.length + ' target' + exportedAt + '.</p>' +
             '<p class="modal-text">Mengimpor akan mengganti semua data yang ada di perangkat ini saat ini.</p>' +
             '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal>Batal</button><button type="button" class="btn btn-primary" id="import-confirm">Ganti dengan cadangan ini</button></div>',
           onMount: function (body) {

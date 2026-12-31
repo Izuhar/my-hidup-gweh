@@ -1,5 +1,5 @@
-/* my hidup gweh - Service Worker v2.11 */
-const CACHE_NAME = 'my-hidup-gweh-v2.11';
+/* my hidup gweh - Service Worker v2.12 */
+const CACHE_NAME = 'my-hidup-gweh-v2.12';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -88,3 +88,5 @@ function offlineResponse() {
     { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );
 }
+
+
