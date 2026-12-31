@@ -1094,6 +1094,29 @@ select.input { cursor: pointer; }
 }
 .wrapped-actions { justify-content: center; margin-top: 0.5rem; }
 
+.activity-form { padding: 1rem; margin: 1rem 0 1.25rem; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+.activity-tabs, .activity-actions, .activity-card-head, .activity-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; }
+.activity-tabs { margin: 0 0 0.5rem; }
+.activity-tools { justify-content: flex-end; }
+.activity-card { padding: 1rem; margin: 0.75rem 0; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); min-width: 0; }
+.activity-card-head { justify-content: space-between; align-items: flex-start; }
+.activity-card h3 { margin: 0.15rem 0 0; overflow-wrap: anywhere; }
+.activity-meta { color: var(--color-muted); margin: 0.65rem 0; }
+.activity-detail { border-top: 1px solid var(--color-line); padding-top: 0.7rem; }
+.activity-detail summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.activity-detail ol { padding-left: 1.4rem; }
+.activity-empty { padding: 1rem; color: var(--color-muted); background: var(--color-surface-soft); border-radius: var(--radius-ctrl); }
+.activity-results-title { margin-top: 1.25rem; }
+.activity-actions { margin-top: 0.8rem; }
+.activity-actions .input { max-width: 100%; width: min(100%, 240px); }
+.activity-card button, .activity-tabs button { min-height: 44px; }
+@media (max-width: 620px) {
+  .activity-card-head { align-items: flex-start; }
+  .activity-card-head > div { min-width: 0; flex: 1; }
+  .activity-actions { align-items: stretch; }
+  .activity-actions .input, .activity-actions .btn { width: 100%; }
+}
+
 @media (max-width: 420px) {
   .mood-tap-grid { gap: 0.25rem; }
   .mood-tap-label { font-size: 0.6rem; }

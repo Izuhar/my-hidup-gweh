@@ -190,9 +190,9 @@
       var payload = {
         app: 'my hidup gweh',
         backupVersion: 2,
-        schemaVersion: s.schemaVersion || 4,
+        schemaVersion: s.schemaVersion || 5,
         exportedAt: new Date().toISOString(),
-        includes: ['profile', 'tasks', 'transactions', 'budgets', 'savingGoals', 'wallets', 'habits', 'habitLogs', 'habitSkips', 'moodEntries', 'goals', 'weeklyReviews', 'categories', 'prefs'],
+        includes: ['profile', 'tasks', 'transactions', 'budgets', 'savingGoals', 'wallets', 'habits', 'habitLogs', 'habitSkips', 'moodEntries', 'goals', 'weeklyReviews', 'activityPrefs', 'activityWishlist', 'activityHistory', 'categories', 'prefs'],
         data: {
           profile: s.profile,
           tasks: s.tasks,
@@ -206,6 +206,9 @@
           moodEntries: s.moodEntries,
           goals: s.goals,
           weeklyReviews: s.weeklyReviews,
+          activityPrefs: s.activityPrefs,
+          activityWishlist: s.activityWishlist,
+          activityHistory: s.activityHistory,
           categories: s.categories,
           prefs: s.prefs
         }
@@ -235,7 +238,7 @@
         if (parsed && parsed.backupVersion === 2 && parsed.data && typeof parsed.data === 'object') {
           source = Object.assign({}, parsed.data, { schemaVersion: parsed.schemaVersion });
         }
-        const known = ['tasks', 'habits', 'moodEntries', 'goals', 'transactions', 'habitLogs', 'budgets', 'savingGoals'];
+        const known = ['tasks', 'habits', 'moodEntries', 'goals', 'transactions', 'habitLogs', 'budgets', 'savingGoals', 'activityHistory', 'activityWishlist'];
         const ok = source && typeof source === 'object' && !Array.isArray(source) && known.some(function (k) { return k in source; });
         if (!ok) {
           MH.toast('Struktur file tidak dikenali sebagai cadangan my hidup gweh.', 'error');

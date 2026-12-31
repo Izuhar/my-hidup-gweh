@@ -60,7 +60,8 @@
     { id: 'habits', label: 'Habit Gweh', hash: '#habits', icon: 'repeat', desc: 'Kebiasaan mingguan yang fleksibel.' },
     { id: 'mood', label: 'Mood Gweh', hash: '#mood', icon: 'smile', desc: 'Check-in suasana hati dan jurnal singkat.' },
     { id: 'goals', label: 'Target Gweh', hash: '#goals', icon: 'target', desc: 'Target jangka panjang dan milestone.' },
-    { id: 'review', label: 'Review Mingguan', hash: '#review', icon: 'calendar', desc: 'Rangkuman data dan refleksi mingguan.' }
+    { id: 'review', label: 'Review Mingguan', hash: '#review', icon: 'calendar', desc: 'Rangkuman data dan refleksi mingguan.' },
+    { id: 'activities', label: 'Ngapain yh Gweh', hash: '#activities', icon: 'smile', desc: 'Cari kegiatan yang cocok dengan kondisi saat ini.' }
   ];
 
   /* ---------- Date helpers ---------- */
@@ -183,7 +184,7 @@
   /* ---------- Schema versioning ---------- */
   // Naikkan SCHEMA_VERSION setiap kali normalizeState berubah secara incompatible.
   // runMigrations() dijalankan saat load — migrasi berjalan berurutan, idempotent.
-  var SCHEMA_VERSION = 4;
+  var SCHEMA_VERSION = 5;
 
   function runMigrations(raw) {
     if (!raw || typeof raw !== 'object') return raw;
@@ -216,6 +217,13 @@
       v = 4;
     }
 
+    // v4 → v5: data personal Ngapain yh Gweh
+    if (v < 5) {
+      raw = Object.assign({}, raw, { activityPrefs: {}, activityWishlist: [], activityHistory: [] });
+      raw = Object.assign({}, raw, { schemaVersion: 5 });
+      v = 5;
+    }
+
     return raw;
   }
 
@@ -232,7 +240,7 @@
         dateFormat: 'long',
         currency: 'IDR',
         notifications: { taskReminder: true, habitReminder: false, budgetAlert: true },
-        modulesEnabled: { tasks: true, money: true, habits: true, mood: true, goals: true, review: true },
+        modulesEnabled: { tasks: true, money: true, habits: true, mood: true, goals: true, review: true, activities: true },
         dashboardWidgets: { stats: true, agenda: true, money: true, habits: true, mood: true, goals: true }
       },
       categories: {
@@ -249,7 +257,10 @@
       budgets: [],
       savingGoals: [],
       wallets: [],
-      weeklyReviews: {}
+      weeklyReviews: {},
+      activityPrefs: {},
+      activityWishlist: [],
+      activityHistory: []
     };
   }
   MH.defaultState = defaultState;
@@ -437,6 +448,9 @@
       });
     }
     s.weeklyReviews = raw.weeklyReviews && typeof raw.weeklyReviews === 'object' ? raw.weeklyReviews : {};
+    s.activityPrefs = Object.assign({}, base.activityPrefs, raw.activityPrefs || {});
+    s.activityWishlist = Array.isArray(raw.activityWishlist) ? raw.activityWishlist.filter(function (id, i, all) { return typeof id === 'string' && all.indexOf(id) === i; }) : [];
+    s.activityHistory = (Array.isArray(raw.activityHistory) ? raw.activityHistory : []).filter(function (h) { return h && typeof h.activityId === 'string' && ['in_progress', 'completed', 'skipped', 'abandoned'].indexOf(h.status) !== -1; }).map(function (h) { return { id: String(h.id || MH.uid('activity')), activityId: h.activityId, status: h.status, createdAt: h.createdAt || new Date().toISOString(), updatedAt: h.updatedAt || '', feedback: String(h.feedback || '') }; });
     return s;
   }
   MH.normalizeState = normalizeState;

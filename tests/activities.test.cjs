@@ -1,0 +1,31 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const context = { window: { MH: {} }, Math, Date };
+vm.createContext(context);
+vm.runInContext(fs.readFileSync('js/activities-catalog.js', 'utf8'), context);
+vm.runInContext(fs.readFileSync('js/activities.js', 'utf8'), context);
+const catalog = context.window.MH.ACTIVITY_CATALOG;
+assert.equal(catalog.length, 150, 'catalog has exactly 150 entries');
+assert.equal(new Set(catalog.map(a => a.id)).size, 150, 'ids are unique');
+assert.equal(new Set(catalog.map(a => a.title)).size, 150, 'titles are unique');
+for (const a of catalog) {
+  assert.ok(a.title && a.category && a.steps.length >= 2 && a.safety, `metadata present: ${a.id}`);
+  assert.ok(a.cost >= 0 && a.duration > 0);
+}
+context.window.MH.state = { activityHistory: [] };
+const recommend = context.window.MH.activityRecommend;
+const base = { mood: 'netral', budget: '0', duration: '30', participants: 'solo', location: 'indoor', energy: 'any', equipment: 'any' };
+const free = recommend(base, false);
+assert.ok(free.length > 0);
+assert.ok(free.every(a => a.cost === 0), 'Rp0 never returns paid activity');
+assert.ok(free.every(a => a.duration <= 30), 'duration cap is strict');
+assert.ok(free.every(a => a.participants.includes('solo')), 'participant constraint is strict');
+assert.ok(free.every(a => a.location.includes('indoor') || a.location.includes('either')), 'location constraint is strict');
+const noGear = recommend({ ...base, equipment: 'none' }, false);
+assert.ok(noGear.every(a => a.equipment.length === 0), 'no-equipment constraint is strict');
+const withFriends = recommend({ ...base, participants: 'friends' }, false);
+assert.ok(withFriends.every(a => a.participants.includes('friends')), 'group constraint is strict');
+const impossible = recommend({ ...base, budget: '0', duration: '1' }, false);
+assert.equal(impossible.length, 0, 'empty result when constraints exclude all activities');
+console.log('Activity catalog and hard-filter tests passed.');
