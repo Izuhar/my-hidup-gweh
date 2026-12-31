@@ -1173,7 +1173,7 @@ select.input { cursor: pointer; }
 [data-theme="dark"] .vb-canvas { background: #2a2522; }
 
 /* ── Canvas items ── */
-.vb-item { position: absolute; cursor: grab; user-select: none; touch-action: none; box-sizing: border-box; min-width: 24px; min-height: 24px; }
+.vb-item { position: absolute; z-index: 2; cursor: grab; user-select: none; touch-action: none; box-sizing: border-box; min-width: 24px; min-height: 24px; }
 .vb-item:active { cursor: grabbing; }
 .vb-item-selected { outline: 2px dashed var(--color-brand); outline-offset: 2px; }
 
@@ -1285,10 +1285,14 @@ select.input { cursor: pointer; }
 .vb-board-workspace { display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; }
 .vb-toolbar { width: 100%; }
 .vb-toolbar .vb-tool-btn, #vb-back-btn { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-line); }
+.vb-toolbar .vb-tool-btn { cursor: pointer; }
+.vb-form .input { background: var(--color-surface); color: var(--color-ink); }
+.vb-form input[type="number"] { color: var(--color-ink); }
+.vb-toolbar .vb-tool-btn:focus-visible, #vb-back-btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 .vb-toolbar .vb-tool-btn:hover, #vb-back-btn:hover { background: var(--color-surface-soft); border-color: var(--color-brand); }
 .vb-canvas-wrap { width: min(100%, 440px); }
 .vb-canvas { width: 100%; }
-.vb-canvas-empty { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5rem; padding: 2rem; text-align: center; color: #514943; pointer-events: none; }
+.vb-canvas-empty { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5rem; padding: 2rem; text-align: center; color: #514943; pointer-events: none; }
 .vb-canvas-empty strong { font-size: 1.1rem; }
 .vb-canvas-empty span { max-width: 28ch; font-size: 0.9rem; line-height: 1.5; }
 .vb-canvas-hint { margin: 0; max-width: 60ch; color: var(--color-muted); font-size: 0.8rem; line-height: 1.5; }
@@ -1324,7 +1328,7 @@ select.input { cursor: pointer; }
   background-image: radial-gradient(ellipse at 18% 27%, rgba(216, 188, 157, 0.20), transparent 32%), radial-gradient(ellipse at 84% 72%, rgba(236, 193, 202, 0.16), transparent 28%), repeating-linear-gradient(0deg, rgba(95, 75, 55, 0.018) 0 1px, transparent 1px 5px);
 }
 [data-theme="dark"] .vb-canvas { background-color: #F3EADD; }
-.vb-canvas::before, .vb-canvas::after { content: ''; position: absolute; pointer-events: none; z-index: 1; }
+.vb-canvas::before, .vb-canvas::after { content: ''; position: absolute; pointer-events: none; z-index: 0; }
 .vb-canvas::before { left: 16%; top: 14%; width: 68%; height: 15%; background: #E9C4CB; clip-path: polygon(2% 7%, 96% 0, 100% 86%, 4% 100%, 0 20%); transform: rotate(-2deg); }
 .vb-canvas::after { right: 8%; top: 6%; width: 16%; height: 3%; background: rgba(224, 187, 119, 0.62); transform: rotate(8deg); }
 .vb-item.type-text.vb-paper-note {
@@ -1360,3 +1364,19 @@ select.input { cursor: pointer; }
 .vb-prop-edit-row { align-items: center; }
 .vb-prop-help { color: var(--color-muted); font-size: 0.82rem; }
 .vb-inline-edit { font: inherit; color: var(--color-ink); background: var(--color-surface); border: 1px solid var(--color-brand); border-radius: 4px; padding: 0.35rem; min-height: 44px; resize: both; outline: 2px solid var(--color-brand); }
+
+
+/* Dashboard daily control center */
+.ov-habit-summary { margin: -0.35rem 0 0.35rem; }
+.ov-idea-list, .ov-note-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.65rem; }
+.ov-idea-list li { display: flex; gap: 0.55rem; align-items: flex-start; }
+.ov-idea-list strong { display: block; font-size: 0.9rem; line-height: 1.4; }
+.ov-idea-list p { margin: 0.15rem 0 0; }
+.ov-idea-mark { color: var(--color-brand); font-size: 1.2rem; line-height: 1; }
+.ov-note-list li { padding: 0.55rem 0.65rem; background: var(--color-surface-soft); border-radius: 8px; }
+.ov-note-list p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88rem; line-height: 1.45; }
+.ov-note-list time { display: block; margin-top: 0.3rem; color: var(--color-muted); font-size: 0.75rem; }
+@media (max-width: 620px) {
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-card { padding: 0.85rem; }
+}

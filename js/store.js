@@ -185,7 +185,7 @@
   /* ---------- Schema versioning ---------- */
   // Naikkan SCHEMA_VERSION setiap kali normalizeState berubah secara incompatible.
   // runMigrations() dijalankan saat load — migrasi berjalan berurutan, idempotent.
-  var SCHEMA_VERSION = 6;
+  var SCHEMA_VERSION = 7;
 
   function runMigrations(raw) {
     if (!raw || typeof raw !== 'object') return raw;
@@ -234,6 +234,13 @@
       v = 6;
     }
 
+    // v6 → v7: catatan cepat
+    if (v < 7) {
+      if (!Array.isArray(raw.quickNotes)) raw = Object.assign({}, raw, { quickNotes: [] });
+      raw = Object.assign({}, raw, { schemaVersion: 7 });
+      v = 7;
+    }
+
     return raw;
   }
 
@@ -251,7 +258,7 @@
         currency: 'IDR',
         notifications: { taskReminder: true, habitReminder: false, budgetAlert: true },
         modulesEnabled: { tasks: true, money: true, habits: true, mood: true, goals: true, review: true, activities: true, vision: true },
-        dashboardWidgets: { stats: true, agenda: true, money: true, habits: true, mood: true, goals: true }
+        dashboardWidgets: { stats: true, agenda: true, money: true, habits: true, mood: true, goals: true, recommendations: true, notes: true }
       },
       categories: {
         expense: ['Makan & Minum', 'Transportasi', 'Kos & Sewa', 'Tagihan', 'Belanja', 'Hiburan', 'Kesehatan', 'Pendidikan', 'Lainnya'],
@@ -271,7 +278,8 @@
       activityPrefs: {},
       activityWishlist: [],
       activityHistory: [],
-      visionBoards: []
+      visionBoards: [],
+      quickNotes: []
     };
   }
   MH.defaultState = defaultState;
@@ -373,6 +381,19 @@
       note: String(t.note || ''),
       date: t.date || t.transactionDate || MH.today(),
       createdAt: t.createdAt || new Date().toISOString()
+    };
+  }
+
+  function normalizeQuickNote(note) {
+    if (!note || typeof note !== 'object') return null;
+    const text = String(note.text || '').trim().slice(0, 500);
+    if (!text) return null;
+    return {
+      id: note.id || MH.uid('note'),
+      text: text,
+      date: note.date || MH.today(),
+      createdAt: note.createdAt || new Date().toISOString(),
+      updatedAt: note.updatedAt || note.createdAt || new Date().toISOString()
     };
   }
 
@@ -520,6 +541,7 @@
     s.activityWishlist = Array.isArray(raw.activityWishlist) ? raw.activityWishlist.filter(function (id, i, all) { return typeof id === 'string' && all.indexOf(id) === i; }) : [];
     s.activityHistory = (Array.isArray(raw.activityHistory) ? raw.activityHistory : []).filter(function (h) { return h && typeof h.activityId === 'string' && ['in_progress', 'completed', 'skipped', 'abandoned'].indexOf(h.status) !== -1; }).map(function (h) { return { id: String(h.id || MH.uid('activity')), activityId: h.activityId, status: h.status, createdAt: h.createdAt || new Date().toISOString(), updatedAt: h.updatedAt || '', feedback: String(h.feedback || '') }; });
     s.visionBoards = (Array.isArray(raw.visionBoards) ? raw.visionBoards : []).map(normalizeVisionBoard);
+    s.quickNotes = (Array.isArray(raw.quickNotes) ? raw.quickNotes : []).map(normalizeQuickNote).filter(Boolean);
     return s;
   }
   MH.normalizeState = normalizeState;
@@ -738,20 +760,34 @@
       return { percent: goal.currentValue > 0 ? 100 : 0, detail: 'Progres manual' };
     }
     const ms = goal.milestones || [];
-    if (ms.length) {
-      const doneMs = ms.filter(function (m) { return m.done; }).length;
-      const doneTasks = tasks.filter(function (t) { return t.status === 'done'; }).length;
-      const total = ms.length + tasks.length;
-      const done = doneMs + doneTasks;
-      return { percent: MH.pct(done, total), detail: done + ' dari ' + total + ' langkah selesai' };
+    const doneMs = ms.filter(function (m) { return m.done; }).length;
+    const doneTasks = tasks.filter(function (t) { return t.status === 'done'; }).length;
+    const linkedHabits = (goal.linkedHabits || []).map(function (id) {
+      return MH.state.habits.find(function (h) { return h.id === id && h.status === 'active'; });
+    }).filter(Boolean);
+    let habitExpected = 0;
+    let habitDone = 0;
+    const today = MH.today();
+    const goalStart = goal.startDate || today;
+    const endDate = goal.targetDate && goal.targetDate < today ? goal.targetDate : today;
+    linkedHabits.forEach(function (habit) {
+      const createdDate = String(habit.createdAt || goalStart).slice(0, 10);
+      const fromDate = createdDate > goalStart ? createdDate : goalStart;
+      if (fromDate > endDate) return;
+      const days = Math.floor((MH.parseDate(endDate) - MH.parseDate(fromDate)) / 86400000) + 1;
+      const weeks = Math.max(1, Math.ceil(days / 7));
+      habitExpected += Math.max(1, Number(habit.targetCount) || 1) * weeks;
+      habitDone += MH.habitDoneCount(habit.id, fromDate, endDate);
+    });
+    const total = ms.length + tasks.length + habitExpected;
+    const done = doneMs + doneTasks + habitDone;
+    if (total > 0) {
+      const detail = habitExpected
+        ? done + ' / ' + total + ' langkah dan sesi habit'
+        : done + ' dari ' + total + ' ' + (ms.length ? 'langkah selesai' : 'tugas selesai');
+      return { percent: MH.pct(done, total), detail: detail };
     }
-    if (tasks.length) {
-      const done = tasks.filter(function (t) { return t.status === 'done'; }).length;
-      return { percent: MH.pct(done, tasks.length), detail: done + ' dari ' + tasks.length + ' tugas selesai' };
-    }
-    if (goal.targetValue > 0) {
-      return { percent: MH.pct(goal.currentValue, goal.targetValue), detail: MH.num(goal.currentValue) + ' / ' + MH.num(goal.targetValue) + (goal.unit ? ' ' + goal.unit : '') };
-    }
+    if (goal.targetValue > 0) return { percent: MH.pct(goal.currentValue, goal.targetValue), detail: MH.num(goal.currentValue) + ' / ' + MH.num(goal.targetValue) + (goal.unit ? ' ' + goal.unit : '') };
     return { percent: goal.status === 'done' ? 100 : 0, detail: 'Belum ada langkah tertaut' };
   };
 })();

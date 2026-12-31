@@ -1,5 +1,5 @@
 /* my hidup gweh - Service Worker v2.24 */
-const CACHE_NAME = 'my-hidup-gweh-v2.24';
+const CACHE_NAME = 'my-hidup-gweh-v2.25';
 const PRECACHE_URLS = [
   './',
   './index.html',

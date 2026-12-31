@@ -129,7 +129,11 @@
   }
 
   /* ---------- Quick add ---------- */
-  function openQuickAdd() {
+  function openQuickAdd(defaultType) {
+    const activeGoals = (MH.state.goals || []).filter(function (g) { return g.status === 'active'; });
+    const goalOptions = '<option value="">Tidak ditautkan</option>' + activeGoals.map(function (g) {
+      return '<option value="' + MH.esc(g.id) + '">' + MH.esc(g.title) + '</option>';
+    }).join('');
     const html =
       '<form id="qa-form" class="form" novalidate>' +
         '<div class="field"><label class="label" for="qa-type">Jenis catatan</label>' +
@@ -139,7 +143,8 @@
             '<option value="income">Pemasukan</option>' +
             '<option value="habit">Habit</option>' +
             '<option value="goal">Target</option>' +
-            '<option value="mood">Mood (buka halaman mood)</option>' +
+            '<option value="mood">Mood</option>' +
+            '<option value="note">Catatan</option>' +
           '</select></div>' +
         '<div data-qa-group="task">' +
           '<div class="field"><label class="label" for="qa-title">Judul tugas</label><input class="input" id="qa-title" type="text" maxlength="100" placeholder="Contoh: Bayar tagihan listrik"></div>' +
@@ -149,6 +154,7 @@
               MH.PRIORITIES.map(function (p) { return '<option value="' + p.value + '"' + (p.value === 'medium' ? ' selected' : '') + '>' + p.label + '</option>'; }).join('') +
             '</select></div>' +
           '</div>' +
+          '<div class="field"><label class="label" for="qa-task-goal">Tautkan ke target</label><select class="input" id="qa-task-goal">' + goalOptions + '</select><p class="muted small">Tugas tertaut ikut menghitung progres target.</p></div>' +
         '</div>' +
         '<div data-qa-group="expense income" hidden>' +
           '<div class="field"><label class="label" for="qa-amount">Nominal (Rp)</label><input class="input" id="qa-amount" type="text" inputmode="numeric" maxlength="15" placeholder="25000"></div>' +
@@ -163,12 +169,14 @@
             '<div class="field"><label class="label" for="qa-habit-name">Nama habit</label><input class="input" id="qa-habit-name" type="text" maxlength="60" placeholder="Contoh: Jalan pagi"></div>' +
             '<div class="field"><label class="label" for="qa-habit-target">Target per minggu</label><input class="input" id="qa-habit-target" type="number" min="1" max="14" value="3"></div>' +
           '</div>' +
+          '<div class="field"><label class="label" for="qa-habit-goal">Tautkan sebagai habit pendukung</label><select class="input" id="qa-habit-goal"><option value="">Tidak ditautkan</option>' + activeGoals.map(function (g) { return '<option value="' + MH.esc(g.id) + '">' + MH.esc(g.title) + '</option>'; }).join('') + '</select></div>' +
         '</div>' +
         '<div data-qa-group="goal" hidden>' +
           '<div class="field"><label class="label" for="qa-goal-title">Judul target</label><input class="input" id="qa-goal-title" type="text" maxlength="100" placeholder="Contoh: Selesai skripsi"></div>' +
           '<div class="field"><label class="label" for="qa-goal-date">Tanggal target (opsional)</label><input class="input" id="qa-goal-date" type="date"></div>' +
         '</div>' +
-        '<p class="modal-text" data-qa-group="mood" hidden>Catatan mood ada di halaman Mood. Tombol di bawah akan membuka form check-in hari ini.</p>' +
+        '<div data-qa-group="mood" hidden><div class="field"><label class="label" for="qa-mood">Mood hari ini</label><select class="input" id="qa-mood">' + MH.MOODS.map(function (m) { return '<option value="' + MH.esc(m.value) + '">' + MH.esc(m.emoji + ' ' + m.label) + '</option>'; }).join('') + '</select></div><div class="field"><label class="label" for="qa-mood-note">Catatan singkat (opsional)</label><input class="input" id="qa-mood-note" maxlength="160" placeholder="Apa yang lagi terasa?"></div></div>' +
+        '<div data-qa-group="note" hidden><div class="field"><label class="label" for="qa-note-text">Isi catatan</label><textarea class="input" id="qa-note-text" rows="4" maxlength="500" placeholder="Tulis yang ingin kamu ingat..."></textarea><p class="muted small">Catatan disimpan di browser ini dan bisa ikut backup JSON.</p></div></div>' +
         '<p class="field-error" id="qa-err" hidden>Lengkapi isian yang wajib dulu.</p>' +
         '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal>Batal</button>' +
           '<button type="submit" class="btn btn-primary" id="qa-submit">Simpan</button></div>' +
@@ -213,8 +221,11 @@
           const first = body.querySelector('[data-qa-group]:not([hidden]) input');
           if (first) try { first.focus(); } catch (e) { /* ignore */ }
         }
-        typeSel.addEventListener('change', syncGroups);
         syncGroups();
+        if (defaultType) {
+          typeSel.value = defaultType;
+          syncGroups();
+        }
         body.querySelector('#qa-form').addEventListener('submit', function (e) {
           e.preventDefault();
           const err = body.querySelector('#qa-err');
@@ -222,12 +233,18 @@
           const now = new Date().toISOString();
           err.hidden = true;
           if (type === 'mood') {
+            const moodValue = body.querySelector('#qa-mood').value;
+            const moodNote = body.querySelector('#qa-mood-note').value.trim();
+            let entry = MH.state.moodEntries.find(function (m) { return m.date === MH.today(); });
+            if (entry) {
+              entry.mood = moodValue;
+              if (moodNote) entry.journalText = moodNote;
+            } else {
+              MH.state.moodEntries.unshift({ id: MH.uid('mood'), date: MH.today(), mood: moodValue, emotionTags: [], contextTags: [], journalText: moodNote, createdAt: now });
+            }
             MH.closeModal();
-            location.hash = '#mood';
-            setTimeout(function () {
-              const f = document.getElementById('mood-inline-form');
-              if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 80);
+            MH.save();
+            MH.toast('Mood hari ini tersimpan.', 'success');
             return;
           }
           if (type === 'task') {
@@ -236,8 +253,8 @@
             MH.state.tasks.unshift({
               id: MH.uid('task'), title: title, description: '', category: 'Pribadi',
               priority: body.querySelector('#qa-prio').value, status: 'todo',
-              dueDate: body.querySelector('#qa-due').value, reminderAt: '', recurrence: 'none', recurrenceParent: '', recurrenceDay: 0, goalId: '',
-              notes: '', subtasks: [], createdAt: now, updatedAt: now, completedAt: null, deletedAt: null
+              dueDate: body.querySelector('#qa-due').value, reminderAt: '', recurrence: 'none', recurrenceParent: '', recurrenceDay: 0,
+              goalId: body.querySelector('#qa-task-goal').value || '', notes: '', subtasks: [], createdAt: now, updatedAt: now, completedAt: null, deletedAt: null
             });
             MH.closeModal();
             MH.save();
@@ -258,14 +275,18 @@
             const name = body.querySelector('#qa-habit-name').value.trim();
             if (!name) { err.hidden = false; return; }
             const target = MH.clamp(Math.round(Number(body.querySelector('#qa-habit-target').value) || 3), 1, 14);
+            const habitId = MH.uid('habit');
             MH.state.habits.unshift({
-              id: MH.uid('habit'), name: name, icon: 'leaf', color: 'mint', category: 'Pribadi',
+              id: habitId, name: name, icon: 'leaf', color: 'mint', category: 'Pribadi',
               targetCount: target, activeDays: [1, 2, 3, 4, 5, 6, 0], reminderTime: '', note: '',
               status: 'active', createdAt: now
             });
+            const linkedGoalId = body.querySelector('#qa-habit-goal').value;
+            const linkedGoal = activeGoals.find(function (g) { return g.id === linkedGoalId; });
+            if (linkedGoal && linkedGoal.linkedHabits.indexOf(habitId) === -1) linkedGoal.linkedHabits.push(habitId);
             MH.closeModal();
             MH.save();
-            MH.toast('Habit udah gweh tambahin nih.', 'success');
+            MH.toast(linkedGoal ? 'Habit dibuat dan ditautkan ke target.' : 'Habit udah gweh tambahin nih.', 'success');
           } else if (type === 'goal') {
             const title = body.querySelector('#qa-goal-title').value.trim();
             if (!title) { err.hidden = false; return; }
@@ -278,6 +299,13 @@
             MH.closeModal();
             MH.save();
             MH.toast('Target baru udah gweh catat ya.', 'success');
+          } else if (type === 'note') {
+            const text = body.querySelector('#qa-note-text').value.trim();
+            if (!text) { err.hidden = false; return; }
+            MH.state.quickNotes.unshift({ id: MH.uid('note'), text: text, date: MH.today(), createdAt: now, updatedAt: now });
+            MH.closeModal();
+            MH.save();
+            MH.toast('Catatan tersimpan di browser ini.', 'success');
           }
         });
       }
@@ -344,7 +372,9 @@
     const el = document.getElementById('net-status');
     if (!el) return;
     const online = navigator.onLine !== false;
-    el.textContent = online ? 'Online' : 'Offline, tersimpan lokal';
+    el.textContent = online ? 'Internet aktif' : 'Offline';
+    el.title = online ? 'Koneksi internet aktif. Data aplikasi tetap disimpan lokal dan tidak disinkronkan ke cloud.' : 'Tidak ada koneksi internet. Data aplikasi tetap disimpan lokal di browser ini.';
+    el.setAttribute('aria-label', el.title);
     el.classList.toggle('is-offline', !online);
   }
 
@@ -382,6 +412,7 @@
 
     document.addEventListener('click', function (e) {
       if (e.target.closest('[data-action="quick-add"]')) openQuickAdd();
+      if (e.target.closest('[data-action="open-quick-add-note"]')) openQuickAdd('note');
       if (e.target.closest('[data-action="open-search"]')) {
         if (typeof MH.openSearch === 'function') MH.openSearch();
       }

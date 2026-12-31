@@ -82,6 +82,8 @@
           toggleRow('w-habits', p.dashboardWidgets.habits, 'Habit hari ini', 'Centang habit yang sedang aktif.') +
           toggleRow('w-mood', p.dashboardWidgets.mood, 'Check-in mood', 'Form mood cepat untuk hari ini.') +
           toggleRow('w-goals', p.dashboardWidgets.goals, 'Target berjalan', 'Target aktif beserta progresnya.') +
+          toggleRow('w-recommendations', p.dashboardWidgets.recommendations !== false, 'Ide aktivitas', 'Rekomendasi dari batasan yang kamu simpan di Ngapain yh Gweh.') +
+          toggleRow('w-notes', p.dashboardWidgets.notes !== false, 'Catatan cepat', 'Catatan terbaru dan tombol untuk menulis tanpa pindah halaman.') +
         '</section>' +
 
         '<section class="card" aria-labelledby="set-notif"><h2 class="card-title" id="set-notif">Pengingat</h2>' +
@@ -100,9 +102,10 @@
         '</section>' +
 
         '<section class="card" aria-labelledby="set-data"><h2 class="card-title" id="set-data">Data dan cadangan</h2>' +
-          '<div class="info-box"><p><strong>Penyimpanan:</strong> lokal di browser ini, ukuran data ' + esc(storageSize()) + '.</p>' +
-          '<p><strong>Akun dan sinkronisasi:</strong> versi ini belum punya akun atau sinkronisasi cloud. Data hanya ada di browser dan perangkat ini.</p>' +
-          '<p><strong>Saran:</strong> ekspor cadangan JSON secara berkala, terutama sebelum menghapus data browser.</p></div>' +
+          '<div class="info-box"><p><strong>Penyimpanan:</strong> tugas, transaksi, mood, habit, target, dan catatan disimpan di browser ini. Biasanya tetap ada setelah browser ditutup selama data situs tidak dihapus atau profil browser tidak direset.</p>' +
+          '<p><strong>Sinkronisasi:</strong> status “Internet aktif” hanya menunjukkan koneksi. Data tidak dikirim atau disinkronkan ke cloud. Browser lain atau HP lain tidak otomatis melihat data ini.</p>' +
+          '<p><strong>Pindah perangkat:</strong> unduh cadangan JSON di bawah, lalu impor file itu di browser/perangkat baru. Foto Vision Board disimpan terpisah di perangkat dan belum termasuk dalam file JSON.</p>' +
+          '<p><strong>Ukuran data tersimpan:</strong> ' + esc(storageSize()) + '.</p></div>' +
           '<div class="btn-row">' +
             '<button type="button" class="btn btn-secondary" id="set-export">' + MH.icon('download', 16) + ' Ekspor cadangan JSON</button>' +
             '<button type="button" class="btn btn-secondary" id="set-import-btn">' + MH.icon('upload', 16) + ' Impor cadangan</button>' +
@@ -113,7 +116,7 @@
             '<button type="button" class="btn btn-secondary" id="set-bug">' + MH.icon('bug', 16) + ' Report a Bug</button>' +
             '<button type="button" class="btn btn-secondary" id="set-feedback">' + MH.icon('message', 16) + ' Give Feedback</button>' +
           '</div>' +
-          '<div class="info-box"><p><strong>Privasi:</strong> data tersimpan di penyimpanan lokal browser (localStorage) dan tidak dikirim ke server mana pun. Semua fitur berjalan di perangkat ini.</p></div>' +
+          '<div class="info-box"><p><strong>Catatan penyimpanan:</strong> gunakan ekspor cadangan sebelum membersihkan data browser. Impor cadangan akan mengganti data yang sedang ada di perangkat ini.</p></div>' +
         '</section>' +
 
       '</div>';
@@ -162,7 +165,7 @@
     });
 
     // Dashboard widgets
-    const widgetMap = { 'w-stats': 'stats', 'w-agenda': 'agenda', 'w-money': 'money', 'w-habits': 'habits', 'w-mood': 'mood', 'w-goals': 'goals' };
+    const widgetMap = { 'w-stats': 'stats', 'w-agenda': 'agenda', 'w-money': 'money', 'w-habits': 'habits', 'w-mood': 'mood', 'w-goals': 'goals', 'w-recommendations': 'recommendations', 'w-notes': 'notes' };
     Object.keys(widgetMap).forEach(function (id) {
       const el = container.querySelector('#' + id);
       if (el) el.addEventListener('change', function () { p.dashboardWidgets[widgetMap[id]] = el.checked; MH.save(); });
@@ -216,9 +219,9 @@
       var payload = {
         app: 'my hidup gweh',
         backupVersion: 2,
-        schemaVersion: s.schemaVersion || 5,
+        schemaVersion: s.schemaVersion || 7,
         exportedAt: new Date().toISOString(),
-        includes: ['profile', 'tasks', 'transactions', 'budgets', 'savingGoals', 'wallets', 'habits', 'habitLogs', 'habitSkips', 'moodEntries', 'goals', 'weeklyReviews', 'activityPrefs', 'activityWishlist', 'activityHistory', 'visionBoards', 'categories', 'prefs'],
+        includes: ['profile', 'tasks', 'transactions', 'budgets', 'savingGoals', 'wallets', 'habits', 'habitLogs', 'habitSkips', 'moodEntries', 'goals', 'weeklyReviews', 'activityPrefs', 'activityWishlist', 'activityHistory', 'visionBoards', 'quickNotes', 'categories', 'prefs'],
         data: {
           profile: s.profile,
           tasks: s.tasks,
@@ -236,6 +239,7 @@
           activityWishlist: s.activityWishlist,
           activityHistory: s.activityHistory,
           visionBoards: s.visionBoards,
+          quickNotes: s.quickNotes,
           categories: s.categories,
           prefs: s.prefs
         }
@@ -265,7 +269,7 @@
         if (parsed && parsed.backupVersion === 2 && parsed.data && typeof parsed.data === 'object') {
           source = Object.assign({}, parsed.data, { schemaVersion: parsed.schemaVersion });
         }
-        const known = ['tasks', 'habits', 'moodEntries', 'goals', 'transactions', 'habitLogs', 'budgets', 'savingGoals', 'activityHistory', 'activityWishlist', 'visionBoards'];
+        const known = ['tasks', 'habits', 'moodEntries', 'goals', 'transactions', 'habitLogs', 'budgets', 'savingGoals', 'activityHistory', 'activityWishlist', 'visionBoards', 'quickNotes'];
         const ok = source && typeof source === 'object' && !Array.isArray(source) && known.some(function (k) { return k in source; });
         if (!ok) {
           MH.toast('Struktur file tidak dikenali sebagai cadangan my hidup gweh.', 'error');
@@ -276,7 +280,7 @@
         var exportedAt = parsed.exportedAt ? ' (diekspor ' + new Date(parsed.exportedAt).toLocaleDateString('id-ID') + ')' : '';
         MH.openModal({
           title: 'Impor cadangan?',
-          html: '<p class="modal-text">File ini berisi ' + norm.tasks.length + ' tugas, ' + norm.transactions.length + ' transaksi, ' + norm.habits.length + ' habit, ' + norm.moodEntries.length + ' catatan mood, dan ' + norm.goals.length + ' target' + exportedAt + '.</p>' +
+          html: '<p class="modal-text">File ini berisi ' + norm.tasks.length + ' tugas, ' + norm.transactions.length + ' transaksi, ' + norm.habits.length + ' habit, ' + norm.moodEntries.length + ' catatan mood, ' + norm.goals.length + ' target, dan ' + norm.quickNotes.length + ' catatan cepat' + exportedAt + '.</p>' +
             '<p class="modal-text">Mengimpor akan mengganti semua data yang ada di perangkat ini saat ini.</p>' +
             '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal>Batal</button><button type="button" class="btn btn-primary" id="import-confirm">Ganti dengan cadangan ini</button></div>',
           onMount: function (body) {

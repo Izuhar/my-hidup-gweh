@@ -74,7 +74,7 @@ test('normalizeMonthPlan: bad month falls back to 1', function () {
 });
 
 // ── Schema migration v5 → v6 ──
-test('migration v5 -> v6 adds visionBoards', function () {
+test('migration v5 -> v7 adds Vision boards and quick notes', function () {
   const rawV5 = {
     schemaVersion: 5, version: 2,
     tasks: [], habits: [], habitLogs: [], habitSkips: {}, moodEntries: [], goals: [],
@@ -82,9 +82,10 @@ test('migration v5 -> v6 adds visionBoards', function () {
     activityPrefs: {}, activityWishlist: [], activityHistory: []
   };
   const state = MH.normalizeState(rawV5);
-  assert(state.schemaVersion === 6, 'schema bumped to 6');
+  assert(state.schemaVersion === 7, 'schema bumped to 7');
   assert(Array.isArray(state.visionBoards), 'visionBoards array');
   assert(state.visionBoards.length === 0, 'empty after migration');
+  assert(Array.isArray(state.quickNotes), 'quickNotes array added');
 });
 
 test('migration preserves existing visionBoards', function () {
@@ -98,6 +99,7 @@ test('migration preserves existing visionBoards', function () {
 test('defaultState includes visionBoards and vision modulesEnabled', function () {
   const s = MH.defaultState();
   assert(Array.isArray(s.visionBoards), 'visionBoards in defaultState');
+  assert(Array.isArray(s.quickNotes), 'quickNotes in defaultState');
   assert(s.prefs.modulesEnabled.vision === true, 'vision module enabled by default');
 });
 

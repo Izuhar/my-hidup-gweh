@@ -49,6 +49,7 @@
     const budget = MH.budgetFor(mk, 'Semua');
     const remaining = budget != null ? budget - totals.expense : null;
     const hp = weekProgress();
+    const todayExpense = MH.state.transactions.filter(function (t) { return t.date === today && t.type === 'expense'; }).reduce(function (sum, t) { return sum + t.amount; }, 0);
     const alertOn = MH.state.prefs.notifications.budgetAlert && budget != null;
     let budgetNote = budget == null ? 'Belum diatur' : MH.rupiah(remaining);
     let budgetCls = 'stat-card stat-budget';
@@ -58,10 +59,12 @@
       else if (used >= 80) budgetCls += ' is-warn';
     }
     return (
-      '<div class="stat-grid stat-grid-3">' +
+      '<div class="stat-grid">' +
         '<div class="stat-card"><p class="stat-label">Tugas hari ini</p><p class="stat-value">' + dueToday.length + '</p>' +
           '<p class="stat-note">' + (overdue.length ? overdue.length + ' tugas terlambat perlu dibereskan' : dueToday.length ? 'Dijadwalkan untuk hari ini' : 'Tidak ada tenggat hari ini') + '</p></div>' +
-        '<div class="' + budgetCls + '"><p class="stat-label">Anggaran tersisa</p><p class="stat-value stat-value-sm">' + esc(budgetNote) + '</p>' +
+        '<div class="stat-card"><p class="stat-label">Pengeluaran hari ini</p><p class="stat-value stat-value-sm">' + MH.rupiah(todayExpense) + '</p>' +
+          '<p class="stat-note">' + (todayExpense ? 'Dicatat hari ini' : 'Belum ada transaksi pengeluaran') + '</p></div>' +
+        '<div class="' + budgetCls + '"><p class="stat-label">Anggaran tersisa bulan ini</p><p class="stat-value stat-value-sm">' + esc(budgetNote) + '</p>' +
           '<p class="stat-note">' + (budget == null ? 'Atur anggaran di halaman Uang' : MH.formatDate(today, 'short') + ', dari ' + MH.rupiah(budget)) + '</p>' +
           (alertOn && MH.pct(totals.expense, budget) >= 80 ? '<p class="' + (MH.pct(totals.expense, budget) >= 100 ? 'danger-note' : 'warn-note') + '">' + (MH.pct(totals.expense, budget) >= 100 ? 'Pengeluaran sudah melewati anggaran bulan ini.' : 'Pengeluaran mulai mendekati anggaran bulan ini.') + '</p>' : '') +
         '</div>' +
@@ -128,25 +131,30 @@
   }
 
   function habitsHtml() {
-    const habits = MH.activeHabits();
+    const habits = MH.activeHabits().slice().sort(function (a, b) {
+      return Number(MH.isHabitDone(a.id, MH.today())) - Number(MH.isHabitDone(b.id, MH.today()));
+    });
     const today = MH.today();
+    const pendingCount = habits.filter(function (h) { return !MH.isHabitDone(h.id, today); }).length;
     const ws = MH.startOfWeek(today);
     const we = MH.addDays(ws, 6);
     return (
       '<section class="card" aria-labelledby="ov-habits-title">' +
         '<div class="card-head"><h2 class="card-title" id="ov-habits-title">Habit hari ini</h2>' +
           '<a class="link-btn" href="#habits" data-nav="habits">Lihat semua</a></div>' +
+        '<p class="muted small ov-habit-summary">' + pendingCount + ' habit belum dilakukan hari ini.</p>' +
         (habits.length ?
           '<ul class="ov-habit-list">' + habits.map(function (h) {
             const doneToday = MH.isHabitDone(h.id, today);
             const weekDone = MH.habitDoneCount(h.id, ws, we);
             const streak = MH.habitStreak(h);
+            const linkedGoal = MH.state.goals.find(function (g) { return g.status === 'active' && (g.linkedHabits || []).indexOf(h.id) !== -1; });
             return (
               '<li class="ov-habit-row">' +
                 '<button type="button" class="ov-habit-btn' + (doneToday ? ' is-done' : '') + '" data-ov-habit="' + esc(h.id) + '" aria-pressed="' + doneToday + '" aria-label="' + esc(h.name + (doneToday ? ', tercatat hari ini. Klik untuk membatalkan' : ', belum tercatat hari ini. Klik untuk menandai')) + '">' +
                   MH.icon(doneToday ? 'check' : h.icon, 18) + '</button>' +
                 '<div class="ov-habit-main"><p class="ov-habit-name">' + esc(h.name) + '</p>' +
-                  '<p class="muted small">' + weekDone + '/' + h.targetCount + ' minggu ini' + (streak.weeks > 0 ? ', streak ' + streak.weeks + ' minggu' : '') + (doneToday ? ', sudah hari ini' : '') + '</p></div>' +
+                  '<p class="muted small">' + weekDone + '/' + h.targetCount + ' minggu ini' + (streak.weeks > 0 ? ', streak ' + streak.weeks + ' minggu' : '') + (doneToday ? ', sudah hari ini' : '') + (linkedGoal ? ' · mendukung ' + esc(linkedGoal.title) : '') + '</p></div>' +
               '</li>'
             );
           }).join('') + '</ul>'
@@ -157,6 +165,7 @@
 
   function moodWidgetHtml() {
     const entry = todayEntry();
+    const latest = (MH.state.moodEntries || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0] || null;
     const btns = MH.MOODS.map(function (m) {
       const selected = entry && entry.mood === m.value;
       return (
@@ -171,9 +180,9 @@
       '<section class="card" aria-labelledby="ov-mood-title">' +
         '<div class="card-head"><h2 class="card-title" id="ov-mood-title">Mood hari ini</h2>' +
           '<a class="link-btn" href="#mood" data-nav="mood">' + (entry ? 'Tambah detail' : 'Catatan lengkap') + '</a></div>' +
-        (entry
-          ? '<p class="ov-mood-saved"><span class="mood-pill mood-' + esc(moodMeta(entry.mood).value) + '"><span aria-hidden="true">' + esc(moodMeta(entry.mood).emoji) + '</span>' + esc(moodMeta(entry.mood).label) + '</span> <span class="muted small">Tap emoji lain kalau mau ganti.</span></p>'
-          : '<p class="muted small">Sekali tap emoji, langsung kesimpen buat hari ini.</p>') +
+        (latest
+          ? '<p class="ov-mood-saved"><span class="mood-pill mood-' + esc(moodMeta(latest.mood).value) + '"><span aria-hidden="true">' + esc(moodMeta(latest.mood).emoji) + '</span>' + esc(moodMeta(latest.mood).label) + '</span> <span class="muted small">' + (latest.date === MH.today() ? 'check-in hari ini' : 'mood terakhir · ' + esc(MH.formatDate(latest.date, 'short'))) + (entry ? ' · tap emoji untuk ganti' : '') + '</span></p>'
+          : '<p class="muted small">Belum ada catatan mood. Pilih emoji untuk check-in hari ini.</p>') +
         '<div class="mood-tap-grid mood-tap-grid-compact" role="group" aria-label="Catat mood sekali tap">' + btns + '</div>' +
         (entry && entry.journalText ? '<p class="muted small ov-mood-note">' + esc(entry.journalText) + '</p>' : '') +
       '</section>'
@@ -197,6 +206,29 @@
     );
   }
 
+  function activityIdeasHtml() {
+    if (typeof MH.activityRecommend !== 'function' || !MH.ACTIVITY_CATALOG) return '';
+    const filters = Object.assign({ mood: 'netral', budget: 'flex', duration: '60', participants: 'solo', location: 'either', energy: 'any', equipment: 'any' }, MH.state.activityPrefs || {});
+    const picks = MH.activityRecommend(filters, false).slice(0, 3);
+    return '<section class="card" aria-labelledby="ov-ideas-title">' +
+      '<div class="card-head"><h2 class="card-title" id="ov-ideas-title">Ide aktivitas buat kamu</h2><a class="link-btn" href="#activities" data-nav="activities">Atur kondisi</a></div>' +
+      (picks.length ? '<ul class="ov-idea-list">' + picks.map(function (a) {
+        return '<li><span class="ov-idea-mark" aria-hidden="true">•</span><div><strong>' + esc(a.title) + '</strong><p class="muted small">' + esc(a.category || 'Aktivitas') + ' · ' + a.duration + ' menit' + (a.cost ? ' · ' + esc(MH.rupiah(a.cost)) : ' · Gratis') + '</p></div></li>';
+      }).join('') + '</ul>' : '<p class="muted small">Belum ada ide yang cocok dengan batasanmu. Coba atur ulang kondisi di Ngapain yh Gweh.</p>') +
+      '</section>';
+  }
+
+  function quickNotesHtml() {
+    const notes = (MH.state.quickNotes || []).slice().sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); }).slice(0, 3);
+    return '<section class="card" aria-labelledby="ov-notes-title">' +
+      '<div class="card-head"><h2 class="card-title" id="ov-notes-title">Catatan cepat</h2><button type="button" class="link-btn" data-action="open-search">Cari di aplikasi</button></div>' +
+      (notes.length ? '<ul class="ov-note-list">' + notes.map(function (n) {
+        return '<li><p>' + esc(n.text) + '</p><time datetime="' + esc(n.createdAt) + '">' + esc(MH.formatDate(n.date, 'short')) + '</time></li>';
+      }).join('') + '</ul>' : '<p class="muted small">Belum ada catatan cepat. Tambah satu tanpa pindah halaman.</p>') +
+      '<button type="button" class="btn btn-secondary btn-sm" data-action="open-quick-add-note">+ Tulis catatan</button>' +
+      '</section>';
+  }
+
   function render() {
     const container = document.getElementById('overview-body');
     const sub = document.getElementById('overview-sub');
@@ -212,6 +244,8 @@
     if (w.habits) blocks.push(habitsHtml());
     if (w.mood) blocks.push(moodWidgetHtml());
     if (w.goals) blocks.push(goalsHtml());
+    if (w.recommendations) blocks.push(activityIdeasHtml());
+    if (w.notes) blocks.push(quickNotesHtml());
     if (blocks.length) html += '<div class="ov-grid">' + blocks.join('') + '</div>';
     else html += '<div class="empty-state"><span class="empty-icon" aria-hidden="true">' + MH.icon('grid', 28) + '</span><h3>Semua widget disembunyikan</h3><p>Aktifkan lagi widget yang ingin kamu lihat di halaman Pengaturan.</p><a class="btn btn-secondary" href="#settings" data-nav="settings">Buka Pengaturan</a></div>';
     container.innerHTML = html;

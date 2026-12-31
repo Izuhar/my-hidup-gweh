@@ -1,5 +1,24 @@
 # Changelog — my hidup gweh
 
+## v2.5 — 1 Januari 2027
+
+### Dashboard harian dan koneksi modul
+
+- Ringkasan menampilkan pengeluaran hari ini, habit yang belum dilakukan, mood terbaru, target berjalan, ide aktivitas lokal, dan catatan cepat.
+- Quick Add bisa langsung membuat tugas, pengeluaran, pemasukan, habit, catatan, dan check-in mood.
+- Tugas dan habit dapat dihubungkan ke target; progres target otomatis memperhitungkan penyelesaian habit yang terhubung.
+- Penjelasan penyimpanan membedakan koneksi internet dari sinkronisasi cloud. Data tetap lokal dan dapat dicadangkan lewat Pengaturan.
+- Backup JSON menyertakan catatan cepat. Foto Vision Board tetap disimpan lokal terpisah dan tidak masuk ke file JSON.
+- Cache aplikasi diperbarui ke v2.25.
+
+### Perbaikan tampilan Vision Gweh
+
+- Input tahun dan tombol toolbar diberi warna teks eksplisit agar terbaca di tema gelap maupun terang.
+- Elemen papan berada di atas dekorasi scrapbook supaya tidak tertutup.
+- Cache aset halaman diperbarui ke v35.
+
+---
+
 ## v2.4 — 1 Januari 2027
 
 ### Vision Gweh

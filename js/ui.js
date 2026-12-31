@@ -199,7 +199,7 @@
       btn.innerHTML = MH.icon('x', 20);
     });
     const quickAddBtn = document.getElementById('top-quick-add');
-    if (quickAddBtn) quickAddBtn.innerHTML = MH.icon('plus', 18) + '<span>Tambah</span>';
+    if (quickAddBtn) quickAddBtn.innerHTML = MH.icon('plus', 18) + '<span>Tambah cepat</span>';
     document.querySelectorAll('.brand-mark').forEach(function (el) {
       if (!el.querySelector('svg')) el.innerHTML = MH.brandMark(38);
     });
