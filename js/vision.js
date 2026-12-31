@@ -261,6 +261,7 @@
             '<button class="btn btn-sm vb-tool-btn" id="vbt-image">🖼 Tambah foto</button>' +
             '<button class="btn btn-sm vb-tool-btn" id="vbt-sticker">✨ Tambah stiker</button>' +
             '<button class="btn btn-sm vb-tool-btn" id="vbt-category">🏷 Tambah kategori</button>' +
+            '<button class="btn btn-sm btn-primary vb-tool-btn" id="vbt-auto-arrange">Susun Otomatis</button>' +
             '<button class="btn btn-sm vb-tool-btn" id="vbt-undo" title="Urungkan perubahan">Urungkan</button>' +
             '<input type="file" id="vbt-image-input" accept="image/*" style="display:none">' +
           '</div>' +
@@ -291,6 +292,7 @@
     document.getElementById('vbt-quote').addEventListener('click', function () { addItem(boardId, 'quote', '"Tuliskan kutipan inspirasimu di sini."'); });
     document.getElementById('vbt-sticker').addEventListener('click', function () { showStickerPicker(boardId); });
     document.getElementById('vbt-category').addEventListener('click', function () { showCategoryTagPicker(boardId); });
+    document.getElementById('vbt-auto-arrange').addEventListener('click', function () { autoArrangeItems(boardId); });
     document.getElementById('vbt-undo').addEventListener('click', function () { undoLastAction(boardId); });
     document.getElementById('vbt-image').addEventListener('click', function () {
       document.getElementById('vbt-image-input').click();
@@ -735,6 +737,46 @@
         });
       }
     });
+  }
+
+  function autoArrangeItems(boardId) {
+    const board = getBoard(boardId);
+    if (!board || !board.items.length) {
+      MH.toast && MH.toast('Tambahkan teks atau foto dulu, baru bisa disusun otomatis.');
+      return;
+    }
+    pushUndo(boardId);
+    const items = board.items;
+    const count = items.length;
+    const cols = count === 1 ? 1 : (count <= 6 ? 2 : 3);
+    const rows = Math.ceil(count / cols);
+    const margin = 8;
+    const gap = Math.min(4, 12 / Math.max(rows - 1, 1));
+    const cellW = (100 - margin * 2 - gap * (cols - 1)) / cols;
+    const cellH = (100 - margin * 2 - gap * (rows - 1)) / rows;
+
+    items.forEach(function (item, index) {
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      if (item.type === 'sticker') {
+        item.w = Math.min(18, cellW * 0.45);
+        item.h = Math.min(18, cellH * 0.45);
+        item.x = margin + col * (cellW + gap) + (cellW - item.w) / 2;
+        item.y = margin + row * (cellH + gap) + (cellH - item.h) / 2;
+      } else {
+        item.w = cellW;
+        item.h = cellH;
+        item.x = margin + col * (cellW + gap);
+        item.y = margin + row * (cellH + gap);
+      }
+      item.rotate = index % 2 === 0 ? -1 : 1;
+      item.zIndex = index + 1;
+    });
+
+    saveBoard(board);
+    renderCanvas(boardId);
+    renderSidePanel('items', boardId);
+    MH.toast && MH.toast('Elemen sudah disusun. Pilih Urungkan kalau mau kembali ke posisi sebelumnya.');
   }
 
   function undoLastAction(boardId) {

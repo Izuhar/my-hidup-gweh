@@ -1300,3 +1300,6 @@ select.input { cursor: pointer; }
 @media (max-width: 620px) {
   .vb-toolbar .vb-tool-btn { flex: 1 1 calc(50% - 0.4rem); white-space: normal; }
 }
+
+.vb-toolbar .vb-tool-btn.btn-primary { background: var(--color-brand); color: var(--color-on-brand); border-color: var(--color-brand); }
+.vb-toolbar .vb-tool-btn.btn-primary:hover { background: var(--color-brand-hover); }
