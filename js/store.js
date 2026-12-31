@@ -380,7 +380,7 @@
     if (!item || typeof item !== 'object') return null;
     return {
       id: item.id || MH.uid('vi'),
-      type: ['image', 'text', 'quote', 'sticker'].indexOf(item.type) !== -1 ? item.type : 'text',
+      type: ['image', 'text', 'quote', 'sticker', 'category-tag'].indexOf(item.type) !== -1 ? item.type : 'text',
       content: String(item.content || ''),
       x: Number(item.x) || 0,
       y: Number(item.y) || 0,

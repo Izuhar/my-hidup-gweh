@@ -181,7 +181,7 @@
         '<button class="vb-menu-item" data-action="archive">📦 Arsipkan</button>' +
         '<button class="vb-menu-item vb-menu-danger" data-action="delete">🗑 Hapus Board</button>' +
         '</div>',
-      onReady: function (modal) {
+      onMount: function (modal) {
         modal.querySelectorAll('[data-action]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             MH.closeModal();
@@ -212,14 +212,14 @@
       title: 'Buat Vision Board Baru',
       html: '<form id="vb-create-form" class="vb-form">' +
         '<label class="form-label">Tahun</label>' +
-        '<input type="number" class="form-input" id="vb-year" value="' + year + '" min="2020" max="2050">' +
+        '<input type="number" class="input" id="vb-year" value="' + year + '" min="2020" max="2050">' +
         '<label class="form-label">Judul Board</label>' +
-        '<input type="text" class="form-input" id="vb-title" placeholder="Contoh: Vision 2025 Gweh" maxlength="60">' +
+        '<input type="text" class="input" id="vb-title" placeholder="Contoh: Vision 2025 Gweh" maxlength="60">' +
         '<label class="form-label">Kata Tahun Ini <span class="form-hint">(opsional)</span></label>' +
-        '<input type="text" class="form-input" id="vb-woy" placeholder="Contoh: Berkembang, Fokus, Berani..." maxlength="40">' +
+        '<input type="text" class="input" id="vb-woy" placeholder="Contoh: Berkembang, Fokus, Berani..." maxlength="40">' +
         '<button type="submit" class="btn btn-primary" style="margin-top:1rem;width:100%">Buat Board</button>' +
         '</form>',
-      onReady: function (modal) {
+      onMount: function (modal) {
         modal.querySelector('#vb-create-form').addEventListener('submit', function (e) {
           e.preventDefault();
           const yr = Number(modal.querySelector('#vb-year').value) || year;
@@ -329,25 +329,25 @@
       '<div class="vb-woy-row">' +
         '<div class="vb-woy-col">' +
           '<label class="vb-woy-label">Kata Tahun Ini</label>' +
-          '<input class="vb-woy-input form-input" data-field="wordOfYear" value="' + esc(board.wordOfYear) + '" placeholder="Satu kata yang mewakili tahun ini...">' +
+          '<input class="input vb-woy-input" data-field="wordOfYear" value="' + esc(board.wordOfYear) + '" placeholder="Satu kata yang mewakili tahun ini...">' +
         '</div>' +
         '<div class="vb-woy-col">' +
           '<label class="vb-woy-label">Motto</label>' +
-          '<input class="vb-woy-input form-input" data-field="motto" value="' + esc(board.motto) + '" placeholder="Kalimat penguat...">' +
+          '<input class="input vb-woy-input" data-field="motto" value="' + esc(board.motto) + '" placeholder="Kalimat penguat...">' +
         '</div>' +
       '</div>' +
       '<div class="vb-woy-row">' +
         '<div class="vb-woy-col">' +
           '<label class="vb-woy-label">Yang Ingin Gweh Lawan</label>' +
-          '<input class="vb-woy-input form-input" data-field="thingsToFight" value="' + esc(board.thingsToFight) + '" placeholder="Kebiasaan buruk, rasa takut...">' +
+          '<input class="input vb-woy-input" data-field="thingsToFight" value="' + esc(board.thingsToFight) + '" placeholder="Kebiasaan buruk, rasa takut...">' +
         '</div>' +
         '<div class="vb-woy-col">' +
           '<label class="vb-woy-label">Yang Ingin Gweh Tinggalkan</label>' +
-          '<input class="vb-woy-input form-input" data-field="thingsToLeave" value="' + esc(board.thingsToLeave) + '" placeholder="Hal yang membebani...">' +
+          '<input class="input vb-woy-input" data-field="thingsToLeave" value="' + esc(board.thingsToLeave) + '" placeholder="Hal yang membebani...">' +
         '</div>' +
         '<div class="vb-woy-col">' +
           '<label class="vb-woy-label">Yang Ingin Gweh Jaga</label>' +
-          '<input class="vb-woy-input form-input" data-field="thingsToKeep" value="' + esc(board.thingsToKeep) + '" placeholder="Hal berharga yang mau dipertahankan...">' +
+          '<input class="input vb-woy-input" data-field="thingsToKeep" value="' + esc(board.thingsToKeep) + '" placeholder="Hal berharga yang mau dipertahankan...">' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -700,7 +700,7 @@
       html: '<div class="vb-sticker-grid">' + stickers.map(function (s) {
         return '<button class="vb-sticker-pick" data-sticker="' + esc(s) + '">' + s + '</button>';
       }).join('') + '</div>',
-      onReady: function (modal) {
+      onMount: function (modal) {
         modal.querySelectorAll('.vb-sticker-pick').forEach(function (btn) {
           btn.addEventListener('click', function () {
             MH.closeModal();
@@ -717,7 +717,7 @@
       html: '<div class="vb-cat-grid">' + LIFE_CATEGORIES.map(function (c) {
         return '<button class="vb-cat-pick" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
       }).join('') + '</div>',
-      onReady: function (modal) {
+      onMount: function (modal) {
         modal.querySelectorAll('.vb-cat-pick').forEach(function (btn) {
           btn.addEventListener('click', function () {
             MH.closeModal();
@@ -830,14 +830,14 @@
         '<span class="vb-month-num">' + String(month).padStart(2, '0') + '</span>' +
         '<span class="vb-month-name">' + mn + '</span>' +
         '</div>' +
-        '<input class="form-input vb-month-input" data-month="' + month + '" data-field="theme" placeholder="Tema bulan ini..." value="' + esc(plan.theme) + '">' +
-        '<input class="form-input vb-month-input" data-month="' + month + '" data-field="focus" placeholder="Fokus utama..." value="' + esc(plan.focus) + '">' +
+        '<input class="input vb-month-input" data-month="' + month + '" data-field="theme" placeholder="Tema bulan ini..." value="' + esc(plan.theme) + '">' +
+        '<input class="input vb-month-input" data-month="' + month + '" data-field="focus" placeholder="Fokus utama..." value="' + esc(plan.focus) + '">' +
         '<ul class="vb-month-checklist" id="vb-cl-' + month + '">' +
         plan.checklist.map(function (c) {
           return '<li class="vb-cl-item"><label><input type="checkbox" data-cl-id="' + c.id + '" data-month="' + month + '" ' + (c.done ? 'checked' : '') + '> <span>' + esc(c.text) + '</span></label></li>';
         }).join('') +
         '</ul>' +
-        '<div class="vb-cl-add-row"><input class="form-input vb-cl-new" data-month="' + month + '" placeholder="+ Tambah checklist..." style="font-size:0.82rem"></div>';
+        '<div class="vb-cl-add-row"><input class="input vb-cl-new" data-month="' + month + '" placeholder="+ Tambah checklist..." style="font-size:0.82rem"></div>';
       grid.appendChild(card);
     });
 

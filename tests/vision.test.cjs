@@ -33,7 +33,7 @@ test('normalizeVisionItem: bad type falls back to text', function () {
 });
 
 test('normalizeVisionItem: valid types preserved', function () {
-  ['image', 'quote', 'sticker'].forEach(function (t) {
+  ['image', 'quote', 'sticker', 'category-tag'].forEach(function (t) {
     const item = MH.normalizeVisionItem({ type: t });
     assert(item.type === t, 'type ' + t + ' preserved');
   });
