@@ -357,6 +357,12 @@
 
     document.addEventListener('click', function (e) {
       if (e.target.closest('[data-action="quick-add"]')) openQuickAdd();
+      if (e.target.closest('[data-action="open-search"]')) {
+        if (typeof MH.openSearch === 'function') MH.openSearch();
+      }
+      if (e.target.closest('[data-action="open-report"]')) {
+        if (typeof MH.openMonthlyReport === 'function') MH.openMonthlyReport();
+      }
       const moreBtn = e.target.closest('#open-more');
       if (moreBtn) MH.openSheet();
       const avatar = e.target.closest('#avatar-btn');

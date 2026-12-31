@@ -180,6 +180,16 @@
     for (let d = 1; d <= total; d++) {
       const ds = key + '-' + String(d).padStart(2, '0');
       const dayTasks = tasks.filter(function (t) { return t.dueDate === ds; });
+      const habitScheduled = MH.activeHabits().some(function (h) {
+        return Array.isArray(h.activeDays) && h.activeDays.indexOf(MH.weekday(ds)) !== -1;
+      });
+      const habitLogged = MH.state.habitLogs.some(function (l) { return l.date === ds; });
+      const habitActive = habitScheduled || habitLogged;
+      const milestoneDue = MH.state.goals.some(function (g) {
+        return g.status !== 'archived' && g.targetDate === ds;
+      }) || MH.state.tasks.some(function (t) {
+        return !t.deletedAt && t.goalId && t.dueDate === ds && t.status !== 'archived';
+      });
       cells += (
         '<div class="cal-cell' + (ds === today ? ' is-today' : '') + '">' +
           '<div class="cal-cell-head"><span class="cal-daynum">' + d + '</span>' +
@@ -187,9 +197,20 @@
           dayTasks.map(function (t) {
             return '<button type="button" class="cal-task prio-bg-' + esc(t.priority) + (t.status === 'done' ? ' completed' : '') + '" data-task-action="detail" data-id="' + esc(t.id) + '">' + esc(t.title) + '</button>';
           }).join('') +
+          ((habitActive || milestoneDue)
+            ? '<div class="cal-cell-dots" aria-hidden="true">' +
+                (habitActive ? '<span class="cal-habit-dot" title="Habit tercatat"></span>' : '') +
+                (milestoneDue ? '<span class="cal-milestone-dot" title="Target / goal"></span>' : '') +
+              '</div>'
+            : '') +
         '</div>'
       );
     }
+    const legend =
+      '<div class="cal-legend" aria-label="Keterangan kalender">' +
+        '<span class="cal-legend-item"><span class="cal-habit-dot"></span> Habit</span>' +
+        '<span class="cal-legend-item"><span class="cal-milestone-dot"></span> Target / goal</span>' +
+      '</div>';
     return (
       '<div class="cal-wrap">' +
         '<div class="cal-nav">' +
@@ -197,7 +218,8 @@
           '<h3 class="cal-title">' + esc(MH.monthLabel(key)) + '</h3>' +
           '<button type="button" class="icon-btn" data-task-action="cal-next" aria-label="Bulan berikutnya">' + MH.icon('right', 18) + '</button>' +
         '</div>' +
-        '<div class="cal-grid" role="grid" aria-label="Kalender tugas ' + esc(MH.monthLabel(key)) + '">' + dayHeads.join('') + cells + '</div>' +
+        '<div class="cal-grid" role="grid" aria-label="Kalender terpadu ' + esc(MH.monthLabel(key)) + '">' + dayHeads.join('') + cells + '</div>' +
+        legend +
       '</div>'
     );
   }

@@ -3,7 +3,7 @@
   'use strict';
   const MH = window.MH;
   const views = (MH.views = MH.views || {});
-  const ui = { month: MH.monthKey(MH.today()), search: '', type: 'all' };
+  const ui = { month: MH.monthKey(MH.today()), search: '', type: 'all', wallet: 'all' };
 
   function esc(v) { return MH.esc(v); }
   function opts(list, selected) {
@@ -144,6 +144,11 @@
   function filteredTx() {
     let list = monthTx(ui.month);
     if (ui.type !== 'all') list = list.filter(function (t) { return t.type === ui.type; });
+    // Guard: reset wallet filter if its wallet no longer exists
+    if (ui.wallet !== 'all' && !MH.state.wallets.some(function (w) { return w.name === ui.wallet; })) {
+      ui.wallet = 'all';
+    }
+    if (ui.wallet !== 'all') list = list.filter(function (t) { return t.account === ui.wallet; });
     const q = ui.search.trim().toLowerCase();
     if (q) list = list.filter(function (t) { return (t.note + ' ' + t.category + ' ' + t.account).toLowerCase().indexOf(q) !== -1; });
     return list;
@@ -203,6 +208,14 @@
             '<button type="button" class="chip' + (ui.type === 'expense' ? ' is-active' : '') + '" data-money-action="type" data-type="expense" aria-pressed="' + (ui.type === 'expense') + '">Pengeluaran</button>' +
             '<button type="button" class="chip' + (ui.type === 'income' ? ' is-active' : '') + '" data-money-action="type" data-type="income" aria-pressed="' + (ui.type === 'income') + '">Pemasukan</button>' +
           '</div>' +
+          (MH.state.wallets && MH.state.wallets.length
+            ? '<div class="chip-row" role="group" aria-label="Filter dompet">' +
+                '<button type="button" class="chip' + (ui.wallet === 'all' ? ' is-active' : '') + '" data-money-action="wallet" data-wallet="all" aria-pressed="' + (ui.wallet === 'all') + '">' + MH.icon('wallet', 13) + ' Semua dompet</button>' +
+                MH.state.wallets.map(function (w) {
+                  return '<button type="button" class="chip' + (ui.wallet === w.name ? ' is-active' : '') + '" data-money-action="wallet" data-wallet="' + esc(w.name) + '" aria-pressed="' + (ui.wallet === w.name) + '">' + esc(w.name) + '</button>';
+                }).join('') +
+              '</div>'
+            : '') +
         '</div>' +
         '<div id="tx-list">' + renderTxList() + '</div>' +
       '</div>';
@@ -601,6 +614,7 @@
       else if (action === 'next-month') { ui.month = MH.shiftMonth(ui.month, 1); render(); }
       else if (action === 'this-month') { ui.month = MH.monthKey(MH.today()); render(); }
       else if (action === 'type') { ui.type = btn.getAttribute('data-type'); render(); }
+      else if (action === 'wallet') { ui.wallet = btn.getAttribute('data-wallet') || 'all'; render(); }
     }
     actions.addEventListener('click', onClick);
     container.addEventListener('click', onClick);

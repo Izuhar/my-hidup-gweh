@@ -33,6 +33,7 @@
         '<h2 class="hello-title">Halo' + esc(name) + '! Gweh bantuin rapihin hari kamu ya.</h2>' +
         '<div class="btn-row">' +
           '<a class="btn btn-secondary" href="#tasks" data-nav="tasks">' + MH.icon('check', 16) + ' Lihat tugas</a>' +
+          '<button type="button" class="btn btn-ghost" data-action="open-report">' + MH.icon('calendar', 16) + ' Laporan bulanan</button>' +
         '</div>' +
       '</section>'
     );
