@@ -284,9 +284,32 @@
     });
   }
 
-  /* ---------- Reminders (in-app only) ---------- */
+  /* ---------- Reminders (in-app + OS notification) ---------- */
   const remindedTasks = {};
   const remindedHabits = {};
+
+  function osNotify(title, body, tag) {
+    if (!('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+    try {
+      new Notification(title, { body: body, tag: tag, icon: './icons/icon-192.png' });
+    } catch (e) {
+      // beberapa browser blokir new Notification() di non-service-worker context – abaikan
+    }
+  }
+
+  MH.requestNotifPermission = function (cb) {
+    if (!('Notification' in window)) { if (cb) cb('unsupported'); return; }
+    if (Notification.permission === 'granted') { if (cb) cb('granted'); return; }
+    if (Notification.permission === 'denied') { if (cb) cb('denied'); return; }
+    Notification.requestPermission().then(function (result) { if (cb) cb(result); });
+  };
+
+  MH.notifPermission = function () {
+    if (!('Notification' in window)) return 'unsupported';
+    return Notification.permission;
+  };
+
   function checkReminders() {
     if (!MH.state) return;
     const nowKey = MH.today() + 'T' + MH.nowTime();
@@ -298,6 +321,7 @@
         if (t.reminderAt <= nowKey) {
           remindedTasks[t.id] = true;
           MH.toast('Pengingat tugas: ' + t.title, 'warning');
+          osNotify('my hidup gweh', 'Pengingat tugas: ' + t.title, 'task-' + t.id);
         }
       });
     }
@@ -309,6 +333,7 @@
         if (h.reminderTime <= timeNow && !MH.isHabitDone(h.id, today)) {
           remindedHabits[key] = true;
           MH.toast('Pengingat habit: ' + h.name + ' belum tercatat hari ini.', 'warning');
+          osNotify('my hidup gweh', h.name + ' belum tercatat hari ini.', 'habit-' + h.id);
         }
       });
     }

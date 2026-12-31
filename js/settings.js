@@ -85,7 +85,8 @@
         '</section>' +
 
         '<section class="card" aria-labelledby="set-notif"><h2 class="card-title" id="set-notif">Pengingat</h2>' +
-          '<p class="muted small">Pengingat muncul sebagai notifikasi di dalam aplikasi saat tab ini terbuka. Browser tidak mengirim notifikasi saat tab ditutup.</p>' +
+          '<p class="muted small">Pengingat muncul sebagai toast di dalam aplikasi. Kalau kamu izinkan notifikasi browser, pengingat juga muncul sebagai notifikasi OS meski tab tidak aktif.</p>' +
+          '<div id="set-notif-perm"></div>' +
           toggleRow('n-task', p.notifications.taskReminder, 'Pengingat tugas', 'Saat waktu pengingat tugas tiba.') +
           toggleRow('n-habit', p.notifications.habitReminder, 'Pengingat habit', 'Saat jam pengingat habit tiba dan belum tercatat.') +
           toggleRow('n-budget', p.notifications.budgetAlert, 'Peringatan anggaran', 'Tampilkan peringatan saat pengeluaran mendekati anggaran.') +
@@ -168,6 +169,31 @@
     });
 
     // Notifications
+    // Render permission button
+    var permEl = container.querySelector('#set-notif-perm');
+    function renderPermBtn() {
+      if (!permEl) return;
+      var perm = MH.notifPermission ? MH.notifPermission() : 'unsupported';
+      if (perm === 'unsupported') {
+        permEl.innerHTML = '<p class="muted small" style="margin:0.5rem 0">Browser ini tidak mendukung notifikasi OS.</p>';
+      } else if (perm === 'granted') {
+        permEl.innerHTML = '<p class="muted small" style="margin:0.5rem 0;color:var(--color-brand)">Notifikasi OS sudah diizinkan. Pengingat akan muncul meski tab tidak aktif.</p>';
+      } else if (perm === 'denied') {
+        permEl.innerHTML = '<p class="muted small" style="margin:0.5rem 0;color:var(--color-danger)">Notifikasi OS ditolak browser. Aktifkan izin notifikasi untuk situs ini di pengaturan browser.</p>';
+      } else {
+        permEl.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" id="set-notif-req">Izinkan notifikasi OS</button> <span class="muted small">supaya pengingat muncul meski tab tidak aktif</span>';
+        var reqBtn = permEl.querySelector('#set-notif-req');
+        if (reqBtn) reqBtn.addEventListener('click', function () {
+          MH.requestNotifPermission(function (result) {
+            if (result === 'granted') MH.toast('Notifikasi OS diizinkan.', 'success');
+            else if (result === 'denied') MH.toast('Notifikasi OS ditolak. Aktifkan di pengaturan browser.', 'warning');
+            renderPermBtn();
+          });
+        });
+      }
+    }
+    renderPermBtn();
+
     const notifMap = { 'n-task': 'taskReminder', 'n-habit': 'habitReminder', 'n-budget': 'budgetAlert' };
     Object.keys(notifMap).forEach(function (id) {
       const el = container.querySelector('#' + id);
