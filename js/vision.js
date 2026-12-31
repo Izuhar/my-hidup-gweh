@@ -251,19 +251,22 @@
 
     el.innerHTML = '<div class="vb-editor-wrap">' +
       '<div class="vb-editor-left">' +
+        '<div class="vb-editor-heading"><h2>' + esc(board.title) + '</h2><p>Isi kata tahun dan motto, lalu tambahkan teks atau foto ke papan di bawah.</p></div>' +
         renderWordOfYearSection(board) +
-        '<div class="vb-canvas-wrap">' +
-          '<div class="vb-canvas" id="vb-canvas"></div>' +
-        '</div>' +
-        '<div class="vb-toolbar" id="vb-toolbar">' +
-          '<button class="btn btn-sm vb-tool-btn" id="vbt-text">✏️ Teks</button>' +
-          '<button class="btn btn-sm vb-tool-btn" id="vbt-quote">💬 Kutipan</button>' +
-          '<button class="btn btn-sm vb-tool-btn" id="vbt-image">🖼 Gambar</button>' +
-          '<button class="btn btn-sm vb-tool-btn" id="vbt-sticker">✨ Stiker</button>' +
-          '<button class="btn btn-sm vb-tool-btn" id="vbt-category">🏷 Kategori</button>' +
-          '<button class="btn btn-sm vb-tool-btn" id="vbt-undo" title="Undo">↩</button>' +
-          '<input type="file" id="vbt-image-input" accept="image/*" style="display:none">' +
-        '</div>' +
+        '<section class="vb-board-workspace" aria-label="Editor vision board">' +
+          '<div class="vb-workspace-head"><h3>Papan visi kamu</h3><p>Pilih salah satu untuk mulai. Kamu bisa geser elemen setelah ditambahkan.</p></div>' +
+          '<div class="vb-toolbar" id="vb-toolbar" aria-label="Tambah elemen ke papan">' +
+            '<button class="btn btn-sm vb-tool-btn" id="vbt-text">✏️ Tambah teks</button>' +
+            '<button class="btn btn-sm vb-tool-btn" id="vbt-quote">💬 Tambah kutipan</button>' +
+            '<button class="btn btn-sm vb-tool-btn" id="vbt-image">🖼 Tambah foto</button>' +
+            '<button class="btn btn-sm vb-tool-btn" id="vbt-sticker">✨ Tambah stiker</button>' +
+            '<button class="btn btn-sm vb-tool-btn" id="vbt-category">🏷 Tambah kategori</button>' +
+            '<button class="btn btn-sm vb-tool-btn" id="vbt-undo" title="Urungkan perubahan">Urungkan</button>' +
+            '<input type="file" id="vbt-image-input" accept="image/*" style="display:none">' +
+          '</div>' +
+          '<div class="vb-canvas-wrap"><div class="vb-canvas" id="vb-canvas" aria-label="Papan visi"></div></div>' +
+          '<p class="vb-canvas-hint">Tip: klik dua kali teks untuk mengubahnya. Tarik elemen untuk memindahkan; gunakan pegangan sudut untuk mengubah ukuran.</p>' +
+        '</section>' +
         '<div id="vb-prop-panel" class="vb-prop-panel" hidden></div>' +
       '</div>' +
       '<div class="vb-editor-right">' +
@@ -274,7 +277,7 @@
         '</div>' +
         '<div id="vb-side-panel" class="vb-side-panel"></div>' +
       '</div>' +
-    '</div>';
+    '</div>';;
 
     // Load images then render canvas
     loadBoardImages(boardId, board).then(function (imgMap) {
@@ -362,6 +365,12 @@
     const imgs = _imageCache[boardId] || {};
 
     canvas.innerHTML = '';
+    if (!board.items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'vb-canvas-empty';
+      empty.innerHTML = '<strong>Papanmu masih kosong</strong><span>Pilih “Tambah teks” atau “Tambah foto” di atas untuk mulai.</span>';
+      canvas.appendChild(empty);
+    }
     const sorted = board.items.slice().sort(function (a, b) { return (a.zIndex || 1) - (b.zIndex || 1); });
     sorted.forEach(function (item) {
       const el = createItemEl(item, imgs);
