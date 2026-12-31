@@ -357,6 +357,12 @@
 
     document.addEventListener('click', function (e) {
       if (e.target.closest('[data-action="quick-add"]')) openQuickAdd();
+      if (e.target.closest('[data-action="open-search"]')) {
+        if (typeof MH.openSearch === 'function') MH.openSearch();
+      }
+      if (e.target.closest('[data-action="open-report"]')) {
+        if (typeof MH.openMonthlyReport === 'function') MH.openMonthlyReport();
+      }
       const moreBtn = e.target.closest('#open-more');
       if (moreBtn) MH.openSheet();
       const avatar = e.target.closest('#avatar-btn');
@@ -381,7 +387,38 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./service-worker.js').catch(function (err) {
+        navigator.serviceWorker.register('./service-worker.js').then(function (reg) {
+          // Pantau SW baru yang menunggu untuk aktif
+          function checkWaiting(r) {
+            if (r.waiting) {
+              MH.toast('Ada versi baru. Muat ulang untuk update.', 'warning');
+              var el = document.getElementById('sw-update-btn');
+              if (!el) {
+                el = document.createElement('button');
+                el.id = 'sw-update-btn';
+                el.className = 'sw-update-bar';
+                el.textContent = 'Versi baru tersedia — klik untuk muat ulang';
+                el.addEventListener('click', function () {
+                  r.waiting.postMessage({ type: 'SKIP_WAITING' });
+                });
+                document.body.appendChild(el);
+              }
+            }
+          }
+          checkWaiting(reg);
+          reg.addEventListener('updatefound', function () {
+            var newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', function () {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                checkWaiting(reg);
+              }
+            });
+          });
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            window.location.reload();
+          });
+        }).catch(function (err) {
           console.warn('[my hidup gweh] Service worker gagal didaftarkan:', err);
         });
       });

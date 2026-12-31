@@ -3,7 +3,7 @@
   'use strict';
   const MH = window.MH;
   const views = (MH.views = MH.views || {});
-  const ui = { weekStart: MH.startOfWeek(MH.today()), showArchived: false, expanded: null };
+  const ui = { weekStart: MH.startOfWeek(MH.today()), showArchived: false, showPaused: false, expanded: null };
 
   function esc(v) { return MH.esc(v); }
   function opts(list, selected) {
@@ -107,6 +107,7 @@
             '<p class="habit-meta">' + esc(h.category) + ' - ' + h.targetCount + 'x per minggu' + (h.reminderTime ? ' - pengingat ' + esc(h.reminderTime) : '') + '</p></div></div>' +
           '<div class="row-actions">' +
             '<button type="button" class="icon-btn" data-habit-action="edit" data-id="' + esc(h.id) + '" aria-label="Ubah habit ' + esc(h.name) + '">' + MH.icon('edit', 17) + '</button>' +
+            '<button type="button" class="icon-btn" data-habit-action="pause" data-id="' + esc(h.id) + '" aria-label="Jeda habit ' + esc(h.name) + '" title="Jeda sementara">' + MH.icon('clock', 17) + '</button>' +
             '<button type="button" class="icon-btn" data-habit-action="archive" data-id="' + esc(h.id) + '" aria-label="Arsipkan habit ' + esc(h.name) + '">' + MH.icon('archive', 17) + '</button>' +
           '</div>' +
         '</div>' +
@@ -136,6 +137,7 @@
     if (!container || !actions) return;
     actions.innerHTML = '<button type="button" class="btn btn-primary" data-habit-action="new">' + MH.icon('plus', 16) + ' Habit baru</button>';
     const active = MH.activeHabits();
+    const paused = MH.pausedHabits();
     const archived = MH.state.habits.filter(function (h) { return h.status === 'archived'; });
     const start = ui.weekStart;
     const end = MH.addDays(start, 6);
@@ -166,6 +168,19 @@
       html += '<div class="empty-state"><span class="empty-icon" aria-hidden="true">' + MH.icon('repeat', 28) + '</span><h3>Belum ada habit aktif</h3><p>Mulai dari satu kebiasaan kecil yang santai dan realistis buat ritme kamu.</p><button type="button" class="btn btn-primary" data-habit-action="new">' + MH.icon('plus', 16) + ' Habit pertama</button></div>';
     } else {
       html += '<div class="habit-list">' + active.map(habitCard).join('') + '</div>';
+    }
+    if (paused.length) {
+      html +=
+        '<div class="card"><div class="card-head"><h2 class="card-title">' + MH.icon('clock', 16) + ' Habit dijeda (' + paused.length + ')</h2>' +
+        '<button type="button" class="link-btn" data-habit-action="toggle-paused">' + (ui.showPaused ? 'Sembunyikan' : 'Lihat') + '</button></div>' +
+        (ui.showPaused ? '<ul class="archive-list">' + paused.map(function (h) {
+          return '<li class="archive-row"><span>' + esc(h.name) + ' <span class="muted">- ' + esc(h.category) + '</span></span>' +
+            '<div class="row-actions">' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-habit-action="resume" data-id="' + esc(h.id) + '">' + MH.icon('restore', 14) + ' Lanjutkan</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-habit-action="archive" data-id="' + esc(h.id) + '">Arsipkan</button>' +
+            '</div></li>';
+        }).join('') + '</ul>' : '') +
+        '</div>';
     }
     if (archived.length) {
       html +=
@@ -305,6 +320,22 @@
         else if (h) MH.toast('Catatan ' + h.name + ' dibatalkan.', 'success');
       }
       else if (action === 'edit') { const h = MH.state.habits.find(function (x) { return x.id === id; }); if (h) openHabitModal(h); }
+      else if (action === 'pause') {
+        const h = MH.state.habits.find(function (x) { return x.id === id; });
+        if (!h) return;
+        h.status = 'paused';
+        MH.save();
+        MH.toast(h.name + ' dijeda sementara. Catatan lama tetap aman.', 'success');
+        render();
+      }
+      else if (action === 'resume') {
+        const h = MH.state.habits.find(function (x) { return x.id === id; });
+        if (!h) return;
+        h.status = 'active';
+        MH.save();
+        MH.toast(h.name + ' aktif kembali!', 'success');
+        render();
+      }
       else if (action === 'archive') {
         const h = MH.state.habits.find(function (x) { return x.id === id; });
         if (!h) return;
@@ -322,6 +353,7 @@
       else if (action === 'next-week') { ui.weekStart = MH.addDays(ui.weekStart, 7); render(); }
       else if (action === 'this-week') { ui.weekStart = MH.startOfWeek(MH.today()); render(); }
       else if (action === 'toggle-archived') { ui.showArchived = !ui.showArchived; render(); }
+      else if (action === 'toggle-paused') { ui.showPaused = !ui.showPaused; render(); }
     });
   }
 

@@ -180,9 +180,49 @@
     return num.toLocaleString('id-ID');
   };
 
+  /* ---------- Schema versioning ---------- */
+  // Naikkan SCHEMA_VERSION setiap kali normalizeState berubah secara incompatible.
+  // runMigrations() dijalankan saat load — migrasi berjalan berurutan, idempotent.
+  var SCHEMA_VERSION = 4;
+
+  function runMigrations(raw) {
+    if (!raw || typeof raw !== 'object') return raw;
+    var v = Number(raw.schemaVersion || raw.version || 1);
+
+    // v1 → v2: tidak ada perubahan skema, hanya bump version
+    if (v < 2) {
+      raw = Object.assign({}, raw, { version: 2 });
+      v = 2;
+    }
+
+    // v2 → v3: tambahkan habitSkips jika belum ada; pastikan savingGoals array
+    if (v < 3) {
+      if (!raw.habitSkips || typeof raw.habitSkips !== 'object' || Array.isArray(raw.habitSkips)) {
+        raw = Object.assign({}, raw, { habitSkips: {} });
+      }
+      if (!Array.isArray(raw.savingGoals)) {
+        raw = Object.assign({}, raw, { savingGoals: [] });
+      }
+      raw = Object.assign({}, raw, { schemaVersion: 3 });
+      v = 3;
+    }
+
+    // v3 → v4: tambahkan wallets array jika belum ada
+    if (v < 4) {
+      if (!Array.isArray(raw.wallets)) {
+        raw = Object.assign({}, raw, { wallets: [] });
+      }
+      raw = Object.assign({}, raw, { schemaVersion: 4 });
+      v = 4;
+    }
+
+    return raw;
+  }
+
   /* ---------- Default state ---------- */
   function defaultState() {
     return {
+      schemaVersion: SCHEMA_VERSION,
       version: 2,
       profile: { name: '' },
       prefs: {
@@ -208,6 +248,7 @@
       transactions: [],
       budgets: [],
       savingGoals: [],
+      wallets: [],
       weeklyReviews: {}
     };
   }
@@ -260,7 +301,7 @@
       activeDays: days,
       reminderTime: h.reminderTime || '',
       note: String(h.note || h.description || ''),
-      status: h.status === 'archived' ? 'archived' : 'active',
+      status: (h.status === 'archived' || h.status === 'paused') ? h.status : 'active',
       createdAt: h.createdAt || new Date().toISOString()
     };
   }
@@ -314,9 +355,11 @@
   }
 
   function normalizeState(raw) {
+    raw = runMigrations(raw);
     const base = defaultState();
     if (!raw || typeof raw !== 'object') return base;
     const s = Object.assign({}, base, raw);
+    s.schemaVersion = SCHEMA_VERSION;
     s.version = 2;
     s.profile = Object.assign({ name: '' }, raw.profile || {});
     s.prefs = Object.assign({}, base.prefs, raw.prefs || {});
@@ -349,6 +392,14 @@
         goalId: g.goalId || '',
         archived: Boolean(g.archived),
         createdAt: g.createdAt || new Date().toISOString()
+      };
+    });
+    s.wallets = (Array.isArray(raw.wallets) ? raw.wallets : []).map(function (w) {
+      return {
+        id: w.id || MH.uid('wlt'),
+        name: String(w.name || 'Wallet'),
+        type: ['tunai', 'bank', 'e-wallet', 'tabungan', 'lainnya'].indexOf(w.type) !== -1 ? w.type : 'lainnya',
+        createdAt: w.createdAt || new Date().toISOString()
       };
     });
     s.habitLogs = [];
@@ -452,6 +503,9 @@
   };
   MH.activeHabits = function () {
     return MH.state.habits.filter(function (h) { return h.status === 'active'; });
+  };
+  MH.pausedHabits = function () {
+    return MH.state.habits.filter(function (h) { return h.status === 'paused'; });
   };
   MH.isHabitDone = function (habitId, date) {
     return MH.state.habitLogs.some(function (l) { return l.habitId === habitId && l.date === date; });
