@@ -267,7 +267,7 @@
             '<input type="file" id="vbt-image-input" accept="image/*" style="display:none">' +
           '</div>' +
           '<div class="vb-canvas-wrap"><div class="vb-canvas" id="vb-canvas" aria-label="Papan visi"></div></div>' +
-          '<p class="vb-canvas-hint">Tip: klik dua kali teks untuk mengubahnya. Tarik elemen untuk memindahkan; gunakan pegangan sudut untuk mengubah ukuran.</p>' +
+          '<p class="vb-canvas-hint">Pilih teks atau kutipan, lalu klik “Ubah Tulisan” di panel bawah. Tarik elemen untuk memindahkan; gunakan pegangan sudut untuk mengubah ukuran.</p>' +
         '</section>' +
         '<div id="vb-prop-panel" class="vb-prop-panel" hidden></div>' +
       '</div>' +
@@ -604,7 +604,11 @@
     if (!item) { panel.hidden = true; return; }
 
     panel.hidden = false;
-    panel.innerHTML = '<div class="vb-prop-row">' +
+    panel.innerHTML = (item.type === 'text' || item.type === 'quote' ? '<div class="vb-prop-row vb-prop-edit-row">' +
+      '<button type="button" class="btn btn-secondary" id="vbp-edit">Ubah Tulisan</button>' +
+      '<span class="vb-prop-help">Klik untuk mengedit isi teks/kutipan.</span>' +
+      '</div>' : '') +
+      '<div class="vb-prop-row">' +
       '<label class="vb-prop-label">Ukuran font</label>' +
       '<input type="range" min="10" max="72" value="' + (item.fontSize || 16) + '" class="vb-prop-range" id="vbp-font">' +
       '<span id="vbp-font-val">' + (item.fontSize || 16) + 'px</span>' +
@@ -621,11 +625,14 @@
         '<label class="vb-prop-label">Tebal</label>' +
         '<input type="checkbox" id="vbp-bold" ' + (item.fontWeight === 'bold' ? 'checked' : '') + '>' +
         '<label for="vbp-bold" style="font-size:0.8rem">Bold</label>' +
-        '<label class="vb-prop-label" style="margin-left:0.75rem">Z-index</label>' +
-        '<button class="btn btn-sm" id="vbp-zup" title="Ke depan">↑</button>' +
-        '<button class="btn btn-sm" id="vbp-zdn" title="Ke belakang">↓</button>' +
+        '<span class="vb-prop-label">Urutan lapisan</span>' +
+        '<button type="button" class="btn btn-sm" id="vbp-zup">Ke Depan</button>' +
+        '<button type="button" class="btn btn-sm" id="vbp-zdn">Ke Belakang</button>' +
         '<button class="btn btn-sm vb-prop-delete" id="vbp-delete" title="Hapus elemen">🗑 Hapus</button>' +
       '</div>';
+
+    const editButton = document.getElementById('vbp-edit');
+    if (editButton) editButton.addEventListener('click', function () { startInlineEdit(item.id); });
 
     const fontRange = document.getElementById('vbp-font');
     const fontVal = document.getElementById('vbp-font-val');

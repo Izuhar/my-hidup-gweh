@@ -1354,3 +1354,9 @@ select.input { cursor: pointer; }
 }
 .vb-item.type-sticker { color: #9D4055; text-shadow: 0 1px 0 #fff, 1px 2px 0 rgba(108, 75, 60, 0.18); }
 .vb-item.type-image img { transform: rotate(-1deg); }
+
+.vb-prop-panel .btn:not(.vb-prop-delete) { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-line); }
+.vb-prop-panel .btn:not(.vb-prop-delete):hover { background: var(--color-surface-soft); border-color: var(--color-brand); }
+.vb-prop-edit-row { align-items: center; }
+.vb-prop-help { color: var(--color-muted); font-size: 0.82rem; }
+.vb-inline-edit { font: inherit; color: var(--color-ink); background: var(--color-surface); border: 1px solid var(--color-brand); border-radius: 4px; padding: 0.35rem; min-height: 44px; resize: both; outline: 2px solid var(--color-brand); }
