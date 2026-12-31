@@ -180,6 +180,7 @@
     const actions = document.getElementById('money-actions');
     if (!container || !actions) return;
     actions.innerHTML =
+      '<button type="button" class="btn btn-ghost" data-money-action="wallets">' + MH.icon('wallet', 16) + ' Dompet</button>' +
       '<button type="button" class="btn btn-ghost" data-money-action="budget">' + MH.icon('chart', 16) + ' Anggaran</button>' +
       '<button type="button" class="btn btn-ghost" data-money-action="categories">' + MH.icon('list', 16) + ' Kategori</button>' +
       '<button type="button" class="btn btn-ghost" data-money-action="export">' + MH.icon('download', 16) + ' Ekspor CSV</button>' +
@@ -225,7 +226,15 @@
         '</div>' +
         '<div class="field" id="tx-newcat-field" hidden><label class="label" for="tx-newcat">Nama kategori baru</label><input class="input" id="tx-newcat" type="text" maxlength="30" placeholder="Contoh: Langganan"></div>' +
         '<div class="field"><label class="label" for="tx-note">Catatan</label><input class="input" id="tx-note" name="note" type="text" maxlength="80" value="' + esc(t.note) + '" placeholder="Contoh: Kopi pagi"></div>' +
-        '<div class="field"><label class="label" for="tx-account">Sumber dana atau akun (opsional)</label><input class="input" id="tx-account" name="account" type="text" maxlength="40" value="' + esc(t.account) + '" placeholder="Contoh: Tunai, GoPay, BCA"></div>' +
+        '<div class="field"><label class="label" for="tx-account">Sumber dana / dompet (opsional)</label>' +
+        (MH.state.wallets && MH.state.wallets.length
+          ? '<select class="input" id="tx-account" name="account"><option value="">— Pilih dompet —</option>' +
+            MH.state.wallets.map(function (w) { return '<option value="' + esc(w.name) + '"' + (t.account === w.name ? ' selected' : '') + '>' + esc(w.name) + '</option>'; }).join('') +
+            '<option value="__manual"' + (t.account && !MH.state.wallets.some(function (w) { return w.name === t.account; }) ? ' selected' : '') + '>✏️ Ketik manual</option>' +
+            '</select>' +
+            '<input class="input" id="tx-account-manual" name="account_manual" type="text" maxlength="40" placeholder="Nama dompet / akun" style="margin-top:6px" value="' + (t.account && !MH.state.wallets.some(function (w) { return w.name === t.account; }) ? esc(t.account) : '') + '" ' + (t.account && !MH.state.wallets.some(function (w) { return w.name === t.account; }) ? '' : 'hidden') + '>'
+          : '<input class="input" id="tx-account" name="account" type="text" maxlength="40" value="' + esc(t.account) + '" placeholder="Contoh: Tunai, GoPay, BCA">') +
+        '</div>' +
         '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal>Batal</button><button type="submit" class="btn btn-primary">' + (isEdit ? 'Simpan perubahan' : 'Simpan transaksi') + '</button></div>' +
       '</form>';
     MH.openModal({
@@ -240,6 +249,14 @@
           newField.hidden = true;
         }
         fillCats(t.type, t.category);
+        const accountSelect = body.querySelector('#tx-account');
+        const accountManual = body.querySelector('#tx-account-manual');
+        if (accountSelect && accountSelect.tagName === 'SELECT' && accountManual) {
+          accountSelect.addEventListener('change', function () {
+            accountManual.hidden = accountSelect.value !== '__manual';
+            if (!accountManual.hidden) accountManual.focus();
+          });
+        }
         body.querySelectorAll('input[name="type"]').forEach(function (r) {
           r.addEventListener('change', function () { fillCats(r.value === 'income' ? 'income' : 'expense', ''); });
         });
@@ -265,12 +282,13 @@
             category = custom;
             if (MH.state.categories[type].indexOf(custom) === -1) MH.state.categories[type].push(custom);
           }
+          const accountValue = form.account ? (form.account.value === '__manual' ? (form.account_manual ? form.account_manual.value.trim() : '') : form.account.value.trim()) : '';
           const data = {
             type: type,
             amount: Math.round(amount),
             category: category,
             date: form.date.value || MH.today(),
-            account: form.account.value.trim(),
+            account: accountValue,
             note: form.note.value.trim()
           };
           if (isEdit) {
@@ -284,6 +302,66 @@
           ui.month = MH.monthKey(data.date);
           MH.save();
           MH.closeModal();
+        });
+      }
+    });
+  }
+
+  function openWalletModal() {
+    const types = [
+      { value: 'tunai', label: 'Tunai' },
+      { value: 'bank', label: 'Bank' },
+      { value: 'e-wallet', label: 'E-wallet' },
+      { value: 'tabungan', label: 'Tabungan' },
+      { value: 'lainnya', label: 'Lainnya' }
+    ];
+    function listHtml() {
+      if (!MH.state.wallets.length) return '<p class="empty-note">Belum ada dompet. Tambahin yang sering gweh pakai.</p>';
+      return '<ul class="cat-manage">' + MH.state.wallets.map(function (w) {
+        const type = types.find(function (item) { return item.value === w.type; });
+        return '<li class="cat-manage-row"><span><strong>' + esc(w.name) + '</strong><small> · ' + esc(type ? type.label : 'Lainnya') + '</small></span><button type="button" class="icon-btn icon-danger" data-wallet-del="' + esc(w.id) + '" aria-label="Hapus dompet ' + esc(w.name) + '">' + MH.icon('trash', 15) + '</button></li>';
+      }).join('') + '</ul>';
+    }
+    function contentHtml() {
+      return '<div class="form" id="wallet-modal"><p class="modal-text">Dompet cuma label manual buat bantu ngelompokkin transaksi—nggak nyambung ke bank atau e-wallet.</p>' +
+        '<form class="inline-add" id="wallet-add-form"><label class="sr-only" for="wallet-name">Nama dompet</label><input class="input input-sm" id="wallet-name" maxlength="40" required placeholder="Nama dompet, misal: GoPay"><label class="sr-only" for="wallet-type">Jenis dompet</label><select class="input input-sm" id="wallet-type">' + opts(types, 'e-wallet') + '</select><button type="submit" class="btn btn-secondary btn-sm">Tambah</button></form>' +
+        '<div id="wallet-list">' + listHtml() + '</div><div class="modal-actions"><button type="button" class="btn btn-primary" data-close-modal>Selesai</button></div></div>';
+    }
+    MH.openModal({
+      title: 'Kelola dompet',
+      html: contentHtml(),
+      onMount: function (body) {
+        body.querySelector('#wallet-add-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const name = body.querySelector('#wallet-name').value.trim();
+          const type = body.querySelector('#wallet-type').value;
+          if (!name) return;
+          if (MH.state.wallets.some(function (w) { return w.name.toLowerCase() === name.toLowerCase(); })) {
+            MH.toast('Nama dompet itu udah ada.', 'warning');
+            return;
+          }
+          MH.state.wallets.push({ id: MH.uid('wlt'), name: name, type: type, createdAt: new Date().toISOString() });
+          MH.save();
+          body.querySelector('#wallet-name').value = '';
+          body.querySelector('#wallet-list').innerHTML = listHtml();
+          MH.toast('Dompet ditambahkan.', 'success');
+        });
+        body.querySelector('#wallet-list').addEventListener('click', function (e) {
+          const button = e.target.closest('[data-wallet-del]');
+          if (!button) return;
+          const wallet = MH.state.wallets.find(function (w) { return w.id === button.getAttribute('data-wallet-del'); });
+          if (!wallet) return;
+          MH.confirm({
+            title: 'Hapus dompet?',
+            message: 'Dompet "' + wallet.name + '" akan dihapus. Catatan transaksi lama tetap nyimpen nama dompetnya.',
+            confirmLabel: 'Hapus dompet', danger: true,
+            onConfirm: function () {
+              MH.state.wallets = MH.state.wallets.filter(function (w) { return w.id !== wallet.id; });
+              MH.save();
+              body.querySelector('#wallet-list').innerHTML = listHtml();
+              MH.toast('Dompet dihapus.', 'success');
+            }
+          });
         });
       }
     });
@@ -507,6 +585,7 @@
           }
         });
       }
+      else if (action === 'wallets') openWalletModal();
       else if (action === 'budget') openBudgetModal();
       else if (action === 'categories') openCategoriesModal();
       else if (action === 'export') exportCsv();

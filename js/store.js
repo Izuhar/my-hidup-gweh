@@ -183,7 +183,7 @@
   /* ---------- Schema versioning ---------- */
   // Naikkan SCHEMA_VERSION setiap kali normalizeState berubah secara incompatible.
   // runMigrations() dijalankan saat load — migrasi berjalan berurutan, idempotent.
-  var SCHEMA_VERSION = 3;
+  var SCHEMA_VERSION = 4;
 
   function runMigrations(raw) {
     if (!raw || typeof raw !== 'object') return raw;
@@ -205,6 +205,15 @@
       }
       raw = Object.assign({}, raw, { schemaVersion: 3 });
       v = 3;
+    }
+
+    // v3 → v4: tambahkan wallets array jika belum ada
+    if (v < 4) {
+      if (!Array.isArray(raw.wallets)) {
+        raw = Object.assign({}, raw, { wallets: [] });
+      }
+      raw = Object.assign({}, raw, { schemaVersion: 4 });
+      v = 4;
     }
 
     return raw;
@@ -239,6 +248,7 @@
       transactions: [],
       budgets: [],
       savingGoals: [],
+      wallets: [],
       weeklyReviews: {}
     };
   }
@@ -382,6 +392,14 @@
         goalId: g.goalId || '',
         archived: Boolean(g.archived),
         createdAt: g.createdAt || new Date().toISOString()
+      };
+    });
+    s.wallets = (Array.isArray(raw.wallets) ? raw.wallets : []).map(function (w) {
+      return {
+        id: w.id || MH.uid('wlt'),
+        name: String(w.name || 'Wallet'),
+        type: ['tunai', 'bank', 'e-wallet', 'tabungan', 'lainnya'].indexOf(w.type) !== -1 ? w.type : 'lainnya',
+        createdAt: w.createdAt || new Date().toISOString()
       };
     });
     s.habitLogs = [];

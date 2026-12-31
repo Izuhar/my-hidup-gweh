@@ -190,15 +190,16 @@
       var payload = {
         app: 'my hidup gweh',
         backupVersion: 2,
-        schemaVersion: s.schemaVersion || 3,
+        schemaVersion: s.schemaVersion || 4,
         exportedAt: new Date().toISOString(),
-        includes: ['profile', 'tasks', 'transactions', 'budgets', 'savingGoals', 'habits', 'habitLogs', 'habitSkips', 'moodEntries', 'goals', 'weeklyReviews', 'categories', 'prefs'],
+        includes: ['profile', 'tasks', 'transactions', 'budgets', 'savingGoals', 'wallets', 'habits', 'habitLogs', 'habitSkips', 'moodEntries', 'goals', 'weeklyReviews', 'categories', 'prefs'],
         data: {
           profile: s.profile,
           tasks: s.tasks,
           transactions: s.transactions,
           budgets: s.budgets,
           savingGoals: s.savingGoals,
+          wallets: s.wallets,
           habits: s.habits,
           habitLogs: s.habitLogs,
           habitSkips: s.habitSkips,
