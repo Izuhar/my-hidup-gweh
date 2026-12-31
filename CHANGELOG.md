@@ -1,5 +1,40 @@
 # Changelog — my hidup gweh
 
+## v2.4 — 1 Januari 2027
+
+### Vision Gweh
+
+Modul vision board tahunan dengan editor lokal dan penyimpanan gambar di perangkat.
+
+- Buat beberapa board, edit elemen teks, kutipan, foto, stiker, dan kategori di canvas.
+- Geser, ubah ukuran, putar, atur urutan lapisan, ubah warna, dan urungkan perubahan.
+- Isi Word of the Year, motto, serta hal yang ingin dilawan, ditinggalkan, dan dijaga.
+- Susun rencana untuk 12 bulan dengan tema, fokus, dan checklist.
+- Lihat target aktif dari Target Gweh, arsipkan board, dan ekspor PNG/JPG.
+- Gambar tersimpan di IndexedDB lokal. Metadata board masuk backup JSON; file gambar tidak ikut backup.
+- Schema naik ke v6 dengan migrasi otomatis untuk data sebelumnya.
+
+### Buat Isi Board otomatis
+
+Generator berjalan di perangkat dan tidak memanggil API AI eksternal. Pilih satu sumber:
+
+- Deskripsi visi yang ditulis pengguna.
+- Target aktif yang sudah ada di Target Gweh.
+
+Generator membuat draft kata tahun, motto, kategori, teks target, stiker, dan komposisi scrapbook. Komposisi memakai kertas catatan miring, label kategori, aksen tematik, dan foto lokal yang sudah ada di board. Semua elemen tetap bisa diedit.
+
+### Perbaikan Vision Gweh
+
+- Board baru tersimpan saat formulir dikirim.
+- Field tahun dan editor memakai warna input yang terbaca di tema gelap maupun terang.
+- Autosave tidak lagi membawa editor kembali ke daftar board.
+- Tombol toolbar dan panel properti diberi label serta kontras yang jelas.
+- Teks dan kutipan kini bisa diedit lewat tombol **Ubah Tulisan**.
+
+### Service Worker
+
+Cache diperbarui ke v2.24 untuk memuat file generator dan perbaikan Vision Gweh.
+
 ---
 
 ## v2.3 — 31 Desember 2026
