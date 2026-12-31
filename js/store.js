@@ -291,7 +291,7 @@
       activeDays: days,
       reminderTime: h.reminderTime || '',
       note: String(h.note || h.description || ''),
-      status: h.status === 'archived' ? 'archived' : 'active',
+      status: (h.status === 'archived' || h.status === 'paused') ? h.status : 'active',
       createdAt: h.createdAt || new Date().toISOString()
     };
   }
@@ -485,6 +485,9 @@
   };
   MH.activeHabits = function () {
     return MH.state.habits.filter(function (h) { return h.status === 'active'; });
+  };
+  MH.pausedHabits = function () {
+    return MH.state.habits.filter(function (h) { return h.status === 'paused'; });
   };
   MH.isHabitDone = function (habitId, date) {
     return MH.state.habitLogs.some(function (l) { return l.habitId === habitId && l.date === date; });
